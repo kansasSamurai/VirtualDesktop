@@ -3,24 +3,56 @@ package org.jwellman.demo.render;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
+/**
+ * 
+ * @author rwellman
+ *
+ */
 public final class SwingRenderHints {
 
-    private static final Map<RenderingHints.Key, Object> UI_SURFACE_HINTS = Map.of(RenderingHints.KEY_ANTIALIASING,
-            RenderingHints.VALUE_ANTIALIAS_ON, RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY,
-            RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_NORMALIZE);
+//    private static final Map<RenderingHints.Key, Object> UI_SURFACE_HINTS = Map.of(
+//            RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON, 
+//            RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY,
+//            RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_NORMALIZE);
+    private static final Map<RenderingHints.Key, Object> UI_SURFACE_HINTS;
+    static {
+        Map<RenderingHints.Key, Object> surfacehints = new HashMap<RenderingHints.Key, Object>();
+        surfacehints.put(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        surfacehints.put(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+        surfacehints.put(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_NORMALIZE);
+        UI_SURFACE_HINTS = Collections.unmodifiableMap(surfacehints);
+    }
 
-    private static final Map<RenderingHints.Key, Object> CRISP_GEOMETRY_HINTS = Map.of(RenderingHints.KEY_ANTIALIASING,
-            RenderingHints.VALUE_ANTIALIAS_OFF, RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_SPEED,
-            RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
+//    private static final Map<RenderingHints.Key, Object> CRISP_GEOMETRY_HINTS = Map.of(
+//            RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF, 
+//            RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_SPEED,
+//            RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
+    private static final Map<RenderingHints.Key, Object> CRISP_GEOMETRY_HINTS;
+    static {
+        Map<RenderingHints.Key, Object> crisphints = new HashMap<RenderingHints.Key, Object>();
+        crisphints.put(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
+        crisphints.put(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_SPEED);
+        crisphints.put(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
+        CRISP_GEOMETRY_HINTS = Collections.unmodifiableMap(crisphints);
+    }
 
-    private static final Map<RenderingHints.Key, Object> TEXT_HINTS = Map.of(RenderingHints.KEY_TEXT_ANTIALIASING,
-            RenderingHints.VALUE_TEXT_ANTIALIAS_LCD_HRGB, RenderingHints.KEY_FRACTIONALMETRICS,
-            RenderingHints.VALUE_FRACTIONALMETRICS_ON);
+//    private static final Map<RenderingHints.Key, Object> TEXT_HINTS = Map.of(
+//            RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_LCD_HRGB, 
+//            RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_ON);
+    private static final Map<RenderingHints.Key, Object> TEXT_HINTS;
+    static {
+        Map<RenderingHints.Key, Object> hints = new HashMap<RenderingHints.Key, Object>();
+        hints.put(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_LCD_HRGB);
+        hints.put(RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_ON);
+        TEXT_HINTS = Collections.unmodifiableMap(hints);
+    }
 
     private SwingRenderHints() {
     }
@@ -59,9 +91,11 @@ public final class SwingRenderHints {
     public static ScratchGraphics openScope(Graphics g, Map<RenderingHints.Key, Object> hints) {
         Objects.requireNonNull(g, "g");
         Objects.requireNonNull(hints, "hints");
-        if (!(g instanceof Graphics2D base)) {
+        if (!(g instanceof Graphics2D)) {
             throw new IllegalArgumentException("Expected Graphics2D, got: " + g.getClass().getName());
         }
+        Graphics2D base = (Graphics2D) g;
+
         Graphics2D copy = (Graphics2D) base.create();
         copy.addRenderingHints(hints);
         return new ScratchGraphics(copy);
@@ -89,6 +123,33 @@ public final class SwingRenderHints {
         }
     }
 
+    public static void withScope(
+            Graphics g,
+            Map<RenderingHints.Key, Object> hints,
+            Consumer<Graphics2D> painter) {
+        if (g == null) {
+            throw new IllegalArgumentException("g must not be null");
+        }
+        if (hints == null) {
+            throw new IllegalArgumentException("hints must not be null");
+        }
+        if (painter == null) {
+            throw new IllegalArgumentException("painter must not be null");
+        }
+        if (!(g instanceof Graphics2D)) {
+            throw new IllegalArgumentException("Expected Graphics2D, got: " + g.getClass().getName());
+        }
+
+        Graphics2D base = (Graphics2D) g;
+        Graphics2D copy = (Graphics2D) base.create();
+        try {
+            copy.addRenderingHints(hints);
+            painter.accept(copy);
+        } finally {
+            copy.dispose();
+        }
+    }
+    
     /**
      * Computes a value while painting inside an isolated Graphics2D copy.
      */

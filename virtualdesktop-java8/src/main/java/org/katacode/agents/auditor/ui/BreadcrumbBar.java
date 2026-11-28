@@ -21,8 +21,8 @@ import jiconfont.swing.IconFontSwing;
 
 /**
  * Trail of crumbs across the top of the posture area. Earlier crumbs are links,
- * the last one is the current view, and "Back" returns to the root. At the root
- * there is no Back button.
+ * the last one is the current view. "Back", at the far right so the trail never
+ * shifts, returns one level. At the root there is no Back button.
  */
 @SuppressWarnings("serial")
 class BreadcrumbBar extends JPanel {
@@ -30,7 +30,7 @@ class BreadcrumbBar extends JPanel {
     private static final int HEIGHT = 41;
     private static final int GAP = 10;
     private static final int BACK_HEIGHT = 28;
-    private static final String BACK_TEXT = "Back to Posture";
+    private static final String BACK_TEXT = "Back";
 
     private final List<Crumb> crumbs = new ArrayList<>();
     private final Consumer<String> navigation;
@@ -61,6 +61,17 @@ class BreadcrumbBar extends JPanel {
         rebuild();
     }
 
+    boolean canGoBack() {
+        return crumbs.size() > 1;
+    }
+
+    /** Returns to the previous crumb; does nothing at the root. */
+    void back() {
+        if (canGoBack()) {
+            popTo(crumbs.size() - 2);
+        }
+    }
+
     @Override
     public Dimension getPreferredSize() {
         Dimension size = super.getPreferredSize();
@@ -81,17 +92,6 @@ class BreadcrumbBar extends JPanel {
         removeAll();
 
         int last = crumbs.size() - 1;
-        if (last > 0) {
-            RoundedButton back = new RoundedButton(BACK_TEXT, BACK_HEIGHT);
-            back.setFont(AuditorTheme.uiFont(Font.BOLD, 14f));
-            back.setIcon(IconFontSwing.buildIcon(
-                    GoogleMaterialDesignIcons.CHEVRON_LEFT, 16, AuditorTheme.textSecondary()));
-            back.setIconTextGap(4);
-            back.addActionListener(popAction(0));
-            addCentered(back);
-            add(Box.createHorizontalStrut(GAP));
-        }
-
         for (int i = 0; i <= last; i++) {
             if (i > 0) {
                 add(Box.createHorizontalStrut(GAP));
@@ -111,8 +111,31 @@ class BreadcrumbBar extends JPanel {
             }
         }
 
+        if (canGoBack()) {
+            add(Box.createHorizontalGlue());
+            add(Box.createHorizontalStrut(GAP));
+            addCentered(createBackButton());
+        }
+
         revalidate();
         repaint();
+    }
+
+    private RoundedButton createBackButton() {
+        RoundedButton button = new RoundedButton(BACK_TEXT, BACK_HEIGHT);
+        button.setFont(AuditorTheme.uiFont(Font.BOLD, 14f));
+        button.setIcon(IconFontSwing.buildIcon(
+                GoogleMaterialDesignIcons.CHEVRON_LEFT, 16, AuditorTheme.textSecondary()));
+        button.setIconTextGap(4);
+        button.setToolTipText("Back (Alt+Left or Esc)");
+        button.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                back();
+            }
+        });
+
+        return button;
     }
 
     private void addCentered(JComponent component) {

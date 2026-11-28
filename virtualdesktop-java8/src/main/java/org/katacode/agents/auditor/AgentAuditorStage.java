@@ -57,6 +57,7 @@ public class AgentAuditorStage extends PanelApplicationStage {
         JPanel root = new JPanel(new BorderLayout());
         root.add(new AuditorToolBar(), BorderLayout.NORTH);
         root.add(split, BorderLayout.CENTER);
+        posture.installBackKeys(root);
 
         return root;
     }

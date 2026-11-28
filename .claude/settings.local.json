@@ -5,12 +5,8 @@
       "Bash(git mv:*)",
       "WebFetch(domain:beanshell.github.io)",
       "Bash(javap:*)",
-      "Bash(grep -E \"\\\\.\\(java|xml\\)$\")",
       "Bash(xargs grep *)",
-      "Bash(grep -v \"^$\")",
-      "Bash(grep -n \"^### Desktop$\" -A 80 docs/REQUIREMENTS.md)",
-      "Bash(find virtualdesktop-java8/target -iname \"DSP*.class\")",
-      "Bash(find virtualdesktop-java8/target -iname \"IconSpecifier*.class\")"
+      "Bash(grep:*)"
     ],
     "ask": [
       "Bash(mvn:*)"

@@ -1,9 +1,6 @@
 package org.katacode.agents.auditor.ui;
 
 import java.awt.BorderLayout;
-import java.awt.FlowLayout;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 
 import javax.swing.BorderFactory;
 import javax.swing.JPanel;
@@ -11,33 +8,25 @@ import javax.swing.JPanel;
 import org.katacode.agents.auditor.model.RegisteredProject;
 
 /**
- * Posture overview of the selected project. So far only the header (project name
- * and folder path) and a temporary link into the vendor detail view.
+ * Posture overview of the selected project. So far the header (project name and
+ * folder path) and the vendor tiles.
  */
 @SuppressWarnings("serial")
 class PosturePanel extends ViewPanel {
 
-    private static final String TITLE_PREFIX = "PROJECT POSTURE";
-
-    // TEMPORARY: remove once the vendor tiles and health panels open the detail view
-    private final LinkButton cursorLink = new LinkButton("Cursor Setup ›");
+    private final VendorSection vendors;
 
     /**
      * @param openCursorDetail run when the user asks for the Cursor detail view
      */
-    PosturePanel(final Runnable openCursorDetail) {
-        cursorLink.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                openCursorDetail.run();
-            }
-        });
+    PosturePanel(Runnable openCursorDetail) {
+        vendors = new VendorSection(openCursorDetail);
 
-        JPanel links = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
-        links.setOpaque(false);
-        links.setBorder(BorderFactory.createEmptyBorder(18, 0, 0, 0));
-        links.add(cursorLink);
-        add(links, BorderLayout.CENTER);
+        JPanel body = new JPanel(new BorderLayout());
+        body.setOpaque(false);
+        body.setBorder(BorderFactory.createEmptyBorder(18, 0, 0, 0));
+        body.add(vendors, BorderLayout.NORTH);
+        add(body, BorderLayout.CENTER);
 
         showProject(null);
     }
@@ -49,11 +38,11 @@ class PosturePanel extends ViewPanel {
      */
     void showProject(RegisteredProject project) {
         if (project == null) {
-            showHeader(TITLE_PREFIX, "No project selected");
+            showHeader("PROJECT POSTURE", "No project selected");
         } else {
-            showHeader(TITLE_PREFIX + ": " + project.getTitle(), project.getFolder());
+            showHeader("PROJECT POSTURE: " + project.getTitle(), project.getFolder());
             setPathToolTip(project.getFolder());
         }
-        cursorLink.setVisible(project != null);
+        vendors.setVisible(project != null);
     }
 }

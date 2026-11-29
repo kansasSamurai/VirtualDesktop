@@ -57,12 +57,9 @@ public final class RenderHintsCaveatDemo {
                 // new SplitCanvas((g2, w, h, leftHalf) -> drawRoundedSample(g2, w, h, leftHalf, !leftHalf))
                 new SplitCanvas((g2, w, h, leftHalf) -> {
                     if (leftHalf) {
-                        //SwingRenderHints.withCrispGeometryHints(g2, c -> drawRoundedSample(g2, w, h, false, true));
-                        drawRoundedSample(g2, w, h, false, true);
-                    } else {
-//                        SwingRenderHints.withUiSurfaceHints(g2, c -> drawRoundedSample(g2, w, h, true, false));
                         drawRoundedSample(g2, w, h, true, false);
-                        ;
+                    } else {
+                        drawRoundedSample(g2, w, h, false, true);
                     }
                 })
             ));
@@ -139,30 +136,30 @@ public final class RenderHintsCaveatDemo {
     }
 
     private static void drawRoundedSample(Graphics2D g2, int w, int h, boolean leftHalf, boolean aaOn) {
-        Runnable draw = () -> {
+        java.util.function.Consumer<Graphics2D> draw = target -> {
             float pad = 14f;
             float boxW = w - pad * 2f;
             float boxH = h - pad * 2f;
             RoundRectangle2D.Float rr = new RoundRectangle2D.Float(pad, pad, boxW, boxH, 28f, 28f);
 
-            g2.setColor(new Color(0x2B, 0x4C, 0x7E));
-            g2.fill(rr);
-            g2.setColor(new Color(0x7D, 0xB3, 0xFF));
-            g2.setStroke(new BasicStroke(2.0f));
-            g2.draw(rr);
+            target.setColor(new Color(0x2B, 0x4C, 0x7E));
+            target.fill(rr);
+            target.setColor(new Color(0x7D, 0xB3, 0xFF));
+            target.setStroke(new BasicStroke(2.0f));
+            target.draw(rr);
 
             // Diagonal line highlights aliasing clearly
-            g2.setColor(new Color(0xF8, 0xFA, 0xFC));
-            g2.drawLine((int) (pad + 12), (int) (pad + boxH - 12), (int) (pad + boxW - 12), (int) (pad + 12));
+            target.setColor(new Color(0xF8, 0xFA, 0xFC));
+            target.drawLine((int) (pad + 12), (int) (pad + boxH - 12), (int) (pad + boxW - 12), (int) (pad + 12));
         };
 
         if (aaOn) {
-            SwingRenderHints.withUiSurfaceHints(g2, c -> draw.run());
+            SwingRenderHints.withUiSurfaceHints(g2, draw);
         } else {
-            SwingRenderHints.withCrispGeometryHints(g2, c -> draw.run());
+            SwingRenderHints.withCrispGeometryHints(g2, draw);
         }
     }
-
+    
     private static void drawGridAndCrosshair(Graphics2D g2, int w, int h) {
         g2.setColor(new Color(0x12, 0x16, 0x1C));
         g2.fillRect(0, 0, w, h);
@@ -193,6 +190,20 @@ public final class RenderHintsCaveatDemo {
 
         g2.setColor(new Color(0x34, 0xD3, 0x99));
         g2.drawLine(18, h - 18, w - 18, 18);
+    }
+
+    // Java 8 example: fractional stroke + fractional offset in drawDiagonalAndRect
+    // Is supposed to be more obvious effect than the original but I can't see it with the naked eye.
+    private static void drawDiagonalAndRect_alternate(Graphics2D g2, int w, int h) {
+        g2.setColor(new Color(0x12, 0x16, 0x1C));
+        g2.fillRect(0, 0, w, h);
+
+        g2.setColor(new Color(0xF5, 0x9E, 0x0B));
+        g2.setStroke(new BasicStroke(1.25f));
+        g2.draw(new java.awt.geom.Rectangle2D.Float(14.35f, 14.35f, w - 28.7f, h - 28.7f));
+
+        g2.setColor(new Color(0x34, 0xD3, 0x99));
+        g2.draw(new java.awt.geom.Line2D.Float(18.25f, h - 18.25f, w - 18.25f, 18.25f));
     }
 
     @FunctionalInterface

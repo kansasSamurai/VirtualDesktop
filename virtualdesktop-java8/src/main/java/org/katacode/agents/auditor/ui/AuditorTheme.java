@@ -116,6 +116,10 @@ public final class AuditorTheme {
         return color("Workspace.brand.light", 0xB9C6FF);
     }
 
+    public static Color textDetail() {
+        return color("Workspace.text.detail", 0xD3D7DC);
+    }
+
     public static Color color(String key, int fallbackRgb) {
         Color color = UIManager.getColor(key);
         if (color != null) {

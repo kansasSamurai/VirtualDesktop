@@ -22,7 +22,7 @@ public class PostureArea extends JPanel {
 
     private static final String POSTURE_CARD = "POSTURE";
     private static final String VENDOR_DETAIL_CARD = "VENDOR_DETAIL";
-    private static final String NO_PROJECT = "No project selected";
+    private static final String ROOT_CRUMB = "Project Posture";
     private static final String BACK_ACTION = "auditor.back";
 
     private final CardLayout cardLayout = new CardLayout();
@@ -46,7 +46,7 @@ public class PostureArea extends JPanel {
         add(breadcrumb, BorderLayout.NORTH);
         add(cards, BorderLayout.CENTER);
 
-        breadcrumb.reset(NO_PROJECT, POSTURE_CARD);
+        breadcrumb.reset(ROOT_CRUMB, POSTURE_CARD);
     }
 
     /**
@@ -63,7 +63,7 @@ public class PostureArea extends JPanel {
         currentProject = project;
 
         posture.showProject(project);
-        breadcrumb.reset(project == null ? NO_PROJECT : project.getTitle(), POSTURE_CARD);
+        breadcrumb.reset(ROOT_CRUMB, POSTURE_CARD);
         showCard(POSTURE_CARD);
     }
 

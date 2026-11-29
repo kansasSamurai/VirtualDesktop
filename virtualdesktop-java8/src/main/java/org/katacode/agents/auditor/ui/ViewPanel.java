@@ -21,7 +21,10 @@ class ViewPanel extends JPanel {
         super(new BorderLayout());
 
         setBackground(AuditorTheme.contentBackground());
-        setBorder(BorderFactory.createEmptyBorder(18, 28, 28, 28));
+        // 28px sides in the design. The content area is wider than the header by the
+        // tiles' glow inset, so that visible cards line up with the header rule.
+        int side = 28 - VendorTile.GLOW;
+        setBorder(BorderFactory.createEmptyBorder(18, side, 28, side));
 
         titleLabel.setFont(AuditorTheme.uiFont(Font.BOLD, 26f));
         titleLabel.setForeground(AuditorTheme.textPrimary());
@@ -32,8 +35,10 @@ class ViewPanel extends JPanel {
         JPanel header = new JPanel(new BorderLayout(0, 8));
         header.setOpaque(false);
         header.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 1, 0, AuditorTheme.lineSubtle()),
-                BorderFactory.createEmptyBorder(0, 0, 16, 0)));
+                BorderFactory.createEmptyBorder(0, VendorTile.GLOW, 0, VendorTile.GLOW),
+                BorderFactory.createCompoundBorder(
+                        BorderFactory.createMatteBorder(0, 0, 1, 0, AuditorTheme.lineSubtle()),
+                        BorderFactory.createEmptyBorder(0, 0, 16, 0))));
         header.add(titleLabel, BorderLayout.NORTH);
         header.add(pathLabel, BorderLayout.SOUTH);
 

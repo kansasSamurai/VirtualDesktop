@@ -5,7 +5,6 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Dimension;
-import java.awt.Frame;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GridBagLayout;
@@ -25,6 +24,7 @@ import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLayeredPane;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
 import javax.swing.border.Border;
 import javax.swing.border.CompoundBorder;
@@ -35,6 +35,9 @@ import javax.swing.border.TitledBorder;
  * Demonstrate a domain-specific LayoutManager operating directly on 
  * a JLayeredPane to manage spatial tracking, zero-allocation coordinate snapping, 
  * and high-altitude z-stack drag-and-drop.
+ *
+ * <p>Each instance is an independent game. Hosts display {@link #getView()};
+ * {@link #main(String[])} does so in a standalone frame.</p>
  */
 public class ChessUiEngine {
 
@@ -46,18 +49,20 @@ public class ChessUiEngine {
     private PieceFlightController mouseController; // controller
     private MovesScoresheetPanel scoresheetPanel; // game view / interactions
     private Options options;
+    private final JPanel view; // everything a host needs to display
 
     // Support undo/redo
     private final Stack<MoveEvent> undoStack = new Stack<>();
     private final Stack<MoveEvent> redoStack = new Stack<>();
 
     // Board Squares - they only know how to draw a square and whether they are targeted or highlighted.
-    private static final BoardSquare[][] boardSquareMatrix = new BoardSquare[8][8];
+    private final BoardSquare[][] boardSquareMatrix = new BoardSquare[8][8];
 
     // Inside your BoardView / BoardController layer, NOT the domain
-    private static final Map<ChessPiece, ChessPieceToken> viewTokens = new HashMap<>();
+    private final Map<ChessPiece, ChessPieceToken> viewTokens = new HashMap<>();
 
     private static final int BOARD_BORDER_SIZE = 40;
+    private static final int BOARD_SIZE = 640;
     public static final Integer LAYER_BOARD_SQUARES = Integer.valueOf(0);
     public static final Integer LAYER_CHESS_PIECES  = Integer.valueOf(20);
     // (And remember, your dragging piece temporarily jumps up to JLayeredPane.DRAG_LAYER)
@@ -96,66 +101,82 @@ public class ChessUiEngine {
         };
         chessBoard.setLayout(layout = new ChessBoardLayout());
 
+        view = createView();
+    }
+
+    /**
+     * @return the complete game UI (board, control panel and settings), ready
+     *     to be placed in any container
+     */
+    public JPanel getView() {
+        return view;
+    }
+
+    private JPanel createView() {
+        // Create the board wrapper to maintain a perfect square aspect ratio
+        JPanel boardWrapper = new JPanel(new GridBagLayout());
+        boardWrapper.setBackground(new Color(180, 180, 180));
+
+        chessBoard.setPreferredSize(new Dimension(BOARD_SIZE, BOARD_SIZE));
+        chessBoard.setBackground(new Color(220, 220, 220));
+
+        Color lightSquare = new Color(235, 236, 208); // Modern tactical tones
+        Color darkSquare  = new Color(119, 149, 86);
+
+        // 1. Create the squares and populate the logical-coordinate lookup matrix.
+        // Their color/rank/file are intrinsic and never change; only their visual
+        // insertion order into boardBackground (below) depends on board orientation.
+        boardBackground = new JPanel(new GridLayout(8, 8));
+        for (int rank = 0; rank < 8; rank++) {
+            for (int file = 0; file < 8; file++) {
+                Color bg = ((file + rank) % 2 == 0) ? darkSquare : lightSquare;
+                BoardSquare square = new BoardSquare(game, bg, rank, file);
+                boardSquareMatrix[file][rank] = square;
+            }
+        }
+        rebuildBoardBackgroundOrder(options.isFlipped());
+
+        Map<Point, ChessPiece> activePieces = game.getActivePieces();
+        for (Point p : activePieces.keySet()) {
+            ChessPiece piece = activePieces.get(p);
+            ChessPieceToken token = new ChessPieceToken(piece, mouseController);
+            chessBoard.add(token, piece.getPosition());
+            viewTokens.put(piece, token);
+        }
+
+        // 2. Lock the background panel to the absolute bottom of your JLayeredPane
+        chessBoard.add(boardBackground, JLayeredPane.DEFAULT_LAYER);
+
+        // Force it to fill the entire board canvas via your layout manager
+        boardBackground.setBounds(0, 0, BOARD_SIZE, BOARD_SIZE);
+        gutterBorder = new ChessGutterBorder(BOARD_BORDER_SIZE, game);
+        boardBackground.setBorder(gutterBorder);
+
+        boardWrapper.add(chessBoard);
+
+        JPanel east = new JPanel(new BorderLayout());
+        east.add(createControlPanel(), BorderLayout.CENTER);
+        east.add(createSettings(), BorderLayout.SOUTH);
+
+        // The board is a fixed size, so scroll rather than squash it when the
+        // host window is smaller than the board.
+        JScrollPane boardScroller = new JScrollPane(boardWrapper);
+        boardScroller.setBorder(null);
+
+        JPanel content = new JPanel(new BorderLayout());
+        content.add(boardScroller, BorderLayout.CENTER);
+        content.add(east, BorderLayout.EAST);
+        return content;
     }
 
     public static void main(String[] args) {
-        
-        ChessUiEngine engine = new ChessUiEngine();
-
         // Set up the frame environment
         SwingUtilities.invokeLater(() -> {
+            ChessUiEngine engine = new ChessUiEngine();
+
             JFrame frame = new JFrame("Foundation ChessUiEngine Prototype");
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-
-            // Create the board wrapper to maintain a perfect square aspect ratio
-            JPanel boardWrapper = new JPanel(new GridBagLayout());
-            boardWrapper.setBackground(new Color(180, 180, 180));
-
-            JLayeredPane chessBoard = engine.chessBoard;
-            chessBoard.setPreferredSize(new Dimension(640, 640));
-            chessBoard.setBackground(new Color(220, 220, 220));
-
-            Color lightSquare = new Color(235, 236, 208); // Modern tactical tones
-            Color darkSquare  = new Color(119, 149, 86);
-
-            // 1. Create the squares and populate the logical-coordinate lookup matrix.
-            // Their color/rank/file are intrinsic and never change; only their visual
-            // insertion order into boardBackground (below) depends on board orientation.
-            JPanel boardBackground = new JPanel(new GridLayout(8, 8));
-            engine.boardBackground = boardBackground;
-            for (int rank = 0; rank < 8; rank++) {
-                for (int file = 0; file < 8; file++) {
-                    Color bg = ((file + rank) % 2 == 0) ? darkSquare : lightSquare;
-                    BoardSquare square = new BoardSquare(engine.game, bg, rank, file);
-                    boardSquareMatrix[file][rank] = square;
-                }
-            }
-            engine.rebuildBoardBackgroundOrder(engine.options.isFlipped());
-
-            Map<Point, ChessPiece> activePieces = engine.game.getActivePieces();
-            for (Point p : activePieces.keySet()) {
-                ChessPiece piece = activePieces.get(p);
-                ChessPieceToken token = new ChessPieceToken( piece, engine.mouseController);
-                chessBoard.add(token, piece.getPosition());
-                ChessUiEngine.viewTokens.put(piece, token);
-            }
-
-            // 2. Lock the background panel to the absolute bottom of your JLayeredPane
-            chessBoard.add(boardBackground, JLayeredPane.DEFAULT_LAYER);
-
-            // Force it to fill the entire board canvas via your layout manager
-            boardBackground.setBounds(0, 0, 640, 640);
-            engine.gutterBorder = new ChessGutterBorder(BOARD_BORDER_SIZE, engine.game);
-            boardBackground.setBorder(engine.gutterBorder);
-
-            boardWrapper.add(chessBoard);
-
-            JPanel east = new JPanel(new BorderLayout());
-            east.add(engine.createControlPanel(), BorderLayout.CENTER);
-            east.add(engine.createSettings(), BorderLayout.SOUTH);
-            
-            frame.add(boardWrapper, BorderLayout.CENTER);
-            frame.add(east, BorderLayout.EAST);
+            frame.setContentPane(engine.getView());
             frame.pack();
             frame.setLocationRelativeTo(null);
             frame.setVisible(true);
@@ -373,9 +394,7 @@ public class ChessUiEngine {
             if (game.isPromotionPending(token.getPiece(), droppedAt)) {
 
                 // 1. Pause the loop and block the UI with our modal choice selection
-                Frame mainFrame = (Frame) SwingUtilities.getWindowAncestor(chessBoard);
-
-                new PromotionChoiceDialog(mainFrame, piece.isWhite(), (chosenType) -> {
+                new PromotionChoiceDialog(chessBoard, piece.isWhite(), (chosenType) -> {
 
                     // 2. DOMAIN MUTATION: Swap the Pawn out for the shiny new piece!
                     PromotionResult promotionResult = game.executePromotion(piece, droppedAt, chosenType);
@@ -714,12 +733,20 @@ public class ChessUiEngine {
         });
 
         this.options.Chooser.SHOW_CONTROL_BADGES.addActionListener(e -> {
-            BoardSquare.drawControlBadges = this.options.showControlBadges();
+            for (BoardSquare[] squares : boardSquareMatrix) {
+                for (BoardSquare square : squares) {
+                    square.setDrawControlBadges(this.options.showControlBadges());
+                }
+            }
             chessBoard.repaint();
         });
 
         this.options.Chooser.SHOW_SQUARE_STRENGTH.addActionListener(e -> {
-            BoardSquare.drawControlIndicators = this.options.showSquareStrength();
+            for (BoardSquare[] squares : boardSquareMatrix) {
+                for (BoardSquare square : squares) {
+                    square.setDrawControlIndicators(this.options.showSquareStrength());
+                }
+            }
             chessBoard.repaint();
         });
 

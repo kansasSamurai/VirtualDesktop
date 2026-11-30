@@ -1,6 +1,7 @@
 {
   "cloud_download": "CLOUD_DOWNLOAD",
   "extension": "EXTENSION",
+  "games": "VIDEOGAME_ASSET",
   "paint": "PALETTE",
   "terminal": "DESKTOP_WINDOWS",
   "widgets": "WIDGETS"

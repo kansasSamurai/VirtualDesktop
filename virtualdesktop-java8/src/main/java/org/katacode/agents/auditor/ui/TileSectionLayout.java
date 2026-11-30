@@ -13,6 +13,12 @@ import java.awt.LayoutManager;
  * <p>The preferred height depends on the current width, so the container should
  * sit in a {@code BorderLayout.NORTH} position, which sets the width before
  * asking for the height.</p>
+ * 
+ * <p>The heading is laid out here, rather than in a wrapper panel, on purpose:
+ * BorderLayout sets the width only of its direct child before asking for its
+ * height. A tile grid nested one level deeper would report a height based on
+ * its previous width.</p>
+ * 
  */
 class TileSectionLayout implements LayoutManager {
 

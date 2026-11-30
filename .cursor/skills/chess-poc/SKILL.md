@@ -2,7 +2,7 @@
 name: chess-poc
 description: >-
   Guides work on the chess proof-of-concept in org.jwellman.demo.chess
-  (ChessUiEngine and friends) — a standalone Swing chess board with
+  (ChessUiEngine and friends) — a Swing chess board with
   drag-and-drop, undo/redo, and a custom LayoutManager2. Use when the user
   mentions ChessUiEngine, the chess demo/PoC, chess board rendering, flip
   board / board orientation, or chess piece drag-and-drop in this repo.
@@ -10,7 +10,7 @@ description: >-
 
 # Chess PoC (`org.jwellman.demo.chess`)
 
-Located at `virtualdesktop-java8/src/main/java/org/jwellman/demo/chess/`. A **standalone Swing demo** — `ChessUiEngine.main()` builds its own `JFrame` directly. It does **not** participate in the VirtualDesktop `vapps`/`VirtualAppFrame` framework and does **not** use the `appstage` toolkit (see the [[appstage]] skill for that, unrelated pattern) — its "Control Panel" and "Settings" are plain `TitledBorder`-wrapped `JPanel`s in the east sidebar, not a menu system or a stage.
+Located at `virtualdesktop-java8/src/main/java/org/jwellman/demo/chess/`. It runs two ways: standalone via `ChessUiEngine.main()`, and as the "Chess" desktop vapp (`org.jwellman.virtualdesktop.vapps.SpecChess`, registered in `config/vapps-config.json`). Both display the same `ChessUiEngine.getView()` panel, so keep host-specific behavior (frames, `System.exit`) out of everything but `main()`. Board state is per instance, so several games can be open at once; don't reintroduce mutable statics. It does **not** use the `appstage` toolkit (see the [[appstage]] skill for that, unrelated pattern) — its "Control Panel" and "Settings" are plain `TitledBorder`-wrapped `JPanel`s in the east sidebar, not a menu system or a stage.
 
 ## When to use
 
@@ -22,7 +22,7 @@ Located at `virtualdesktop-java8/src/main/java/org/jwellman/demo/chess/`. A **st
 ## Core architecture: model/view split
 
 - **Model** (orientation-independent, canonical truth): `ChessGame.activePieces` is a `Map<Point, ChessPiece>` keyed by **logical** `(file, rank)`, both `0–7` (`a1` = `(0,0)`, `h8` = `(7,7)`). `ChessPiece.position` mirrors this. Move validation (`ChessMoveValidator`, `SquareControlMatrix`) operates purely in this logical space — it has no idea which side is drawn at the bottom.
-- **View mirror**, kept in sync by `ChessUiEngine`: a static `BoardSquare[8][8] boardSquareMatrix` (indexed `[file][rank]`) and a `Map<ChessPiece, ChessPieceToken> viewTokens`. `addPieceToBoard()` is the single choke point that re-syncs a piece's view token to its model position (used by both drag-drop and undo/redo).
+- **View mirror**, kept in sync by `ChessUiEngine`: a `BoardSquare[8][8] boardSquareMatrix` (indexed `[file][rank]`) and a `Map<ChessPiece, ChessPieceToken> viewTokens`. `addPieceToBoard()` is the single choke point that re-syncs a piece's view token to its model position (used by both drag-drop and undo/redo).
 - `mousePressed` contains a deliberate desync detector ("FORENSIC ALERT") comparing the token's domain position vs. the layout manager's cached coordinate — this is intentional diagnostics, not dead code; don't remove it when refactoring nearby.
 
 **Rule of thumb when extending:** anything that reasons about *where a piece can move* belongs in `ChessGame`/`ChessMoveValidator` and stays in logical coordinates. Anything that reasons about *pixels on screen* belongs in `ChessUiEngine` (or `ChessGutterBorder`) and must go through the coordinate transform below — never hardcode a `7 - x` inversion inline.
@@ -61,7 +61,7 @@ Undo/redo (`ChessUiEngine.undoLastMove`) replays `MoveEvent`s through `game.rest
 - [ ] New move/rule logic goes in `ChessGame`/`ChessMoveValidator`, stays in logical `(file, rank)` space
 - [ ] New screen-facing math goes through the shared orientation transform, not an inline `7 - x`
 - [ ] New Settings toggle follows the `Options.Chooser` + `createSettings()` pattern
-- [ ] Don't wire this into `VirtualAppFrame`/`appstage` unless explicitly asked — it's meant to stay a standalone demo for now
+- [ ] Keep it working both standalone and as a vapp: UI goes into `getView()`, not `main()`
 
 ## More detail
 

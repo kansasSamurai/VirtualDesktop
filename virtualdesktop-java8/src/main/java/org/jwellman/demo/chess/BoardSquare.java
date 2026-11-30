@@ -27,9 +27,9 @@ public class BoardSquare extends JPanel {
     private static Color lightSquare = new Color(235, 236, 208); 
     private static Color darkSquare  = new Color(119, 149, 86);
 
-    // Options
-    public static boolean drawControlBadges = true;
-    public static boolean drawControlIndicators = true;
+    // Options (per square, so that each open board keeps its own settings)
+    private boolean drawControlBadges = true;
+    private boolean drawControlIndicators = true;
 
     private static final Color HIGHLIGHT = new Color(59, 130, 246, 60);
     private static final Stroke STROKE_TARGETTED = new BasicStroke(4.0f);
@@ -66,6 +66,14 @@ public class BoardSquare extends JPanel {
             this.highlighted = highlighted;
             this.repaint();
         }
+    }
+
+    public void setDrawControlBadges(boolean drawControlBadges) {
+        this.drawControlBadges = drawControlBadges;
+    }
+
+    public void setDrawControlIndicators(boolean drawControlIndicators) {
+        this.drawControlIndicators = drawControlIndicators;
     }
 
     @Override

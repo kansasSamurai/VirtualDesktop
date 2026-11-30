@@ -139,6 +139,13 @@
           "desktopOnly": false
         },
         {
+          "class": "org.jwellman.virtualdesktop.vapps.SpecChess",
+          "title": "Chess",
+          "icon": "games",
+          "enabled": true,
+          "desktopOnly": false
+        },
+        {
           "class": "org.jwellman.virtualdesktop.vapps.SpecDiagramTool",
           "title": "Diagram Tool",
           "icon": "diagram",

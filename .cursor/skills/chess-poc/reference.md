@@ -2,7 +2,7 @@
 
 Package: `org.jwellman.demo.chess`
 Path: `virtualdesktop-java8/src/main/java/org/jwellman/demo/chess/`
-Entry point: `ChessUiEngine.main()` (standalone `JFrame`, not a registered vapp)
+Entry points: `ChessUiEngine.main()` (standalone `JFrame`) and the `SpecChess` vapp; both display `ChessUiEngine.getView()`
 
 ## File map
 
@@ -52,13 +52,13 @@ Non-flipped: white at the bottom, a-file on the left (standard). Flipped: 180° 
 | `ChessUiEngine.recordMove` / `undoLastMove` | ChessUiEngine.java | `undoStack`/`redoStack` of `MoveEvent` |
 | `PieceFlightController` (inner class) | ChessUiEngine.java | Shared `MouseAdapter` for all `ChessPieceToken`s — see `mousePressed`/`mouseDragged`/`mouseReleased` |
 
-## Static/shared state (watch for these when refactoring)
+## Per-instance state
 
-- `ChessUiEngine.boardSquareMatrix` — `static final BoardSquare[8][8]`, indexed `[file][rank]`, logical-coordinate lookup, flip-safe by construction
-- `ChessUiEngine.viewTokens` — `static final Map<ChessPiece, ChessPieceToken>`
-- `BoardSquare.drawControlIndicators` — `static boolean` toggled by the "Show Square Strength" checkbox
+- `ChessUiEngine.boardSquareMatrix` — `BoardSquare[8][8]`, indexed `[file][rank]`, logical-coordinate lookup, flip-safe by construction
+- `ChessUiEngine.viewTokens` — `Map<ChessPiece, ChessPieceToken>`
+- `BoardSquare.drawControlIndicators` / `drawControlBadges` — per square, set on every square by the Settings checkboxes
 
-Both `boardSquareMatrix` and `viewTokens` are `static`, which is a code smell for anything beyond a single-window PoC (a second `ChessUiEngine` instance would collide) — flagged here, not something to silently "fix" unless asked; it hasn't mattered so far since only one board is ever instantiated.
+None of these are `static`: the desktop can open several games at once.
 
 ## Known intentional oddities (don't "clean up" without asking)
 

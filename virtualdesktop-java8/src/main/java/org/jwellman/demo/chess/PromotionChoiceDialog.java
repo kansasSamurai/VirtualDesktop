@@ -1,22 +1,24 @@
 package org.jwellman.demo.chess;
 
 import java.awt.Color;
+import java.awt.Component;
+import java.awt.Dialog;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
-import java.awt.Frame;
 import java.util.function.Consumer;
 
 import javax.swing.JButton;
 import javax.swing.JDialog;
+import javax.swing.SwingUtilities;
 
 @SuppressWarnings("serial")
 public class PromotionChoiceDialog extends JDialog {
 
     private ChessPiece.Type selectedType = ChessPiece.Type.QUEEN; // Default safety fall-through
 
-    public PromotionChoiceDialog(Frame parent, boolean isWhite, Consumer<ChessPiece.Type> callback) {
-        super(parent, "Promote Pawn", true);
+    public PromotionChoiceDialog(Component anchor, boolean isWhite, Consumer<ChessPiece.Type> callback) {
+        super(SwingUtilities.getWindowAncestor(anchor), "Promote Pawn", Dialog.ModalityType.APPLICATION_MODAL);
         this.setUndecorated(true); // Removes standard OS window borders for a custom feel
         this.setLayout(new FlowLayout());
         this.setBackground(new Color(0, 0, 0, 220)); // Match your dark theme accent
@@ -39,7 +41,7 @@ public class PromotionChoiceDialog extends JDialog {
         }
 
         this.pack();
-        this.setLocationRelativeTo(parent);
+        this.setLocationRelativeTo(anchor);
     }
 
 }

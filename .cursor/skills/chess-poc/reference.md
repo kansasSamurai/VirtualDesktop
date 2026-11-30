@@ -2,7 +2,7 @@
 
 Package: `org.jwellman.demo.chess`
 Path: `virtualdesktop-java8/src/main/java/org/jwellman/demo/chess/`
-Entry points: `ChessUiEngine.main()` (standalone `JFrame`) and the `SpecChess` vapp; both display `ChessUiEngine.getView()`
+Entry points: `ChessUiEngine.main()` (standalone `JFrame`) and the `SpecChess` vapp; both display a `ChessStage` wrapping `ChessUiEngine.getView()`
 
 ## File map
 

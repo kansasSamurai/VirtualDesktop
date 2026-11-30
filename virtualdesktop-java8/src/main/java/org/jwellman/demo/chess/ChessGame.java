@@ -199,6 +199,8 @@ public class ChessGame {
         ChessPiece promoted = new ChessPiece(chosenType, piece.isWhite(), droppedAt);
         activePieces.put(droppedAt, promoted);
 
+        refreshControlMatrix();
+
         return new PromotionResult(promoted, capturedPiece);
     }
 
@@ -343,6 +345,15 @@ public class ChessGame {
         } else {
             excludeBlackKingFromControl = exclude;
         }
+        generateMatrix(activePieces);
+    }
+
+    /**
+     * Recalculate square control for the current position. Needed after changing
+     * the board through the restore methods, which are applied in several steps
+     * and so do not recalculate themselves.
+     */
+    public void refreshControlMatrix() {
         generateMatrix(activePieces);
     }
 

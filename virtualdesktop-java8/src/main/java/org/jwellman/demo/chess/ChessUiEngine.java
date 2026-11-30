@@ -5,10 +5,12 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Dimension;
+import java.awt.GridBagConstraints;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
+import java.awt.Insets;
 import java.awt.LayoutManager2;
 import java.awt.Point;
 import java.awt.event.MouseAdapter;
@@ -20,12 +22,15 @@ import java.util.Stack;
 
 import javax.swing.Box;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
+import javax.swing.JLabel;
 import javax.swing.JLayeredPane;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JSeparator;
 import javax.swing.SwingUtilities;
 import javax.swing.border.Border;
 import javax.swing.border.CompoundBorder;
@@ -37,7 +42,7 @@ import javax.swing.border.TitledBorder;
  * a JLayeredPane to manage spatial tracking, zero-allocation coordinate snapping, 
  * and high-altitude z-stack drag-and-drop.
  *
- * <p>Each instance is an independent game. Hosts display {@link #getView()};
+ * <p>Each instance is an independent game. Hosts display it in a {@link ChessStage};
  * {@link #main(String[])} does so in a standalone frame.</p>
  */
 public class ChessUiEngine {
@@ -221,7 +226,7 @@ public class ChessUiEngine {
 
             JFrame frame = new JFrame("Foundation ChessUiEngine Prototype");
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            frame.setContentPane(engine.getView());
+            frame.setContentPane(new ChessStage(engine));
             frame.pack();
             frame.setLocationRelativeTo(null);
             frame.setVisible(true);
@@ -617,6 +622,9 @@ public class ChessUiEngine {
         // 3. Restore the temporal En Passant target window
         game.setEnPassantVulnerableSquare(event.getEnPassantSquareBeforeMove());
 
+        // All pieces are back in place, so the square control counts can be rebuilt
+        game.refreshControlMatrix();
+
         // 4. Push to redo stack so the user can change their mind
         redoStack.push(event);
 
@@ -764,6 +772,74 @@ public class ChessUiEngine {
         return p;
     }
 
+    private void setDrawXrayBadges(boolean white, boolean draw) {
+        for (BoardSquare[] squares : boardSquareMatrix) {
+            for (BoardSquare square : squares) {
+                square.setDrawXrayBadges(white, draw);
+            }
+        }
+        chessBoard.repaint();
+    }
+
+    /**
+     * One grid for all settings, so that every checkbox column starts at the left
+     * edge: the board-wide options first, then a column per side for the options
+     * chosen separately for White and Black.
+     */
+    private JPanel createSettingsGrid() {
+        JPanel p = new JPanel(new GridBagLayout());
+
+        // Board-wide options span all three columns
+        GridBagConstraints c = new GridBagConstraints();
+        c.anchor = GridBagConstraints.WEST;
+        c.gridx = 0;
+        c.gridwidth = 3;
+        c.gridy = 0;
+        p.add(options.Chooser.FLIP_BOARD, c);
+        c.gridy = 1;
+        p.add(options.Chooser.SHOW_CONTROL_BADGES, c);
+        c.gridy = 2;
+        p.add(options.Chooser.SHOW_SQUARE_STRENGTH, c);
+
+        c.gridy = 3;
+        c.fill = GridBagConstraints.HORIZONTAL;
+        c.insets = new Insets(4, 0, 4, 0);
+        p.add(new JSeparator(), c);
+
+        c = new GridBagConstraints();
+        c.anchor = GridBagConstraints.WEST;
+        c.insets = new Insets(0, 0, 0, 4);
+        c.gridy = 4;
+        c.gridx = 0;
+        p.add(new JLabel("White"), c);
+        c.gridx = 1;
+        p.add(new JLabel("Black"), c);
+
+        addSideSettingsRow(p, 5, "X-Ray Badges",
+                options.Chooser.SHOW_WHITE_XRAY_BADGES, options.Chooser.SHOW_BLACK_XRAY_BADGES);
+        addSideSettingsRow(p, 6, "Ignore King",
+                options.Chooser.IGNORE_WHITE_KING, options.Chooser.IGNORE_BLACK_KING);
+
+        return p;
+    }
+
+    private void addSideSettingsRow(JPanel p, int row, String label, JCheckBox white, JCheckBox black) {
+        GridBagConstraints c = new GridBagConstraints();
+        c.anchor = GridBagConstraints.WEST;
+        c.insets = new Insets(0, 0, 0, 4);
+        c.gridy = row;
+
+        // The tooltips stand in for the text these checkboxes do not have
+        white.setToolTipText(label + " (White)");
+        black.setToolTipText(label + " (Black)");
+        c.gridx = 0;
+        p.add(white, c);
+        c.gridx = 1;
+        p.add(black, c);
+        c.gridx = 2;
+        p.add(new JLabel(label), c);
+    }
+
     public JPanel createSettings() {
         Border b = new CompoundBorder(
             new EmptyBorder(0, 4, 4, 4),
@@ -798,13 +874,12 @@ public class ChessUiEngine {
             chessBoard.repaint();
         });
 
-        this.options.Chooser.SHOW_XRAY_BADGES.addActionListener(e -> {
-            for (BoardSquare[] squares : boardSquareMatrix) {
-                for (BoardSquare square : squares) {
-                    square.setDrawXrayBadges(this.options.showXrayBadges());
-                }
-            }
-            chessBoard.repaint();
+        this.options.Chooser.SHOW_WHITE_XRAY_BADGES.addActionListener(e -> {
+            setDrawXrayBadges(true, this.options.showWhiteXrayBadges());
+        });
+
+        this.options.Chooser.SHOW_BLACK_XRAY_BADGES.addActionListener(e -> {
+            setDrawXrayBadges(false, this.options.showBlackXrayBadges());
         });
 
         this.options.Chooser.IGNORE_WHITE_KING.addActionListener(e -> {
@@ -817,14 +892,7 @@ public class ChessUiEngine {
             chessBoard.repaint();
         });
 
-        Box options = Box.createVerticalBox();
-        options.add(this.options.Chooser.FLIP_BOARD);
-        options.add(this.options.Chooser.SHOW_CONTROL_BADGES);
-        options.add(this.options.Chooser.SHOW_SQUARE_STRENGTH);
-        options.add(this.options.Chooser.SHOW_XRAY_BADGES);
-        options.add(this.options.Chooser.IGNORE_WHITE_KING);
-        options.add(this.options.Chooser.IGNORE_BLACK_KING);
-        container.add(options, BorderLayout.WEST);
+        container.add(createSettingsGrid(), BorderLayout.WEST);
 
         return settings;
     }

@@ -10,7 +10,7 @@ description: >-
 
 # Chess PoC (`org.jwellman.demo.chess`)
 
-Located at `virtualdesktop-java8/src/main/java/org/jwellman/demo/chess/`. It runs two ways: standalone via `ChessUiEngine.main()`, and as the "Chess" desktop vapp (`org.jwellman.virtualdesktop.vapps.SpecChess`, registered in `config/vapps-config.json`). Both display the same `ChessUiEngine.getView()` panel, so keep host-specific behavior (frames, `System.exit`) out of everything but `main()`. Board state is per instance, so several games can be open at once; don't reintroduce mutable statics. It does **not** use the `appstage` toolkit (see the [[appstage]] skill for that, unrelated pattern) — its "Control Panel" and "Settings" are plain `TitledBorder`-wrapped `JPanel`s in the east sidebar, not a menu system or a stage.
+Located at `virtualdesktop-java8/src/main/java/org/jwellman/demo/chess/`. It runs two ways: standalone via `ChessUiEngine.main()`, and as the "Chess" desktop vapp (`org.jwellman.virtualdesktop.vapps.SpecChess`, registered in `config/vapps-config.json`). Both display a `ChessStage` (a `PanelApplicationStage` with the game's `getView()` panel as its one card), so keep host-specific behavior (frames, `System.exit`) out of everything but `main()`. Board state is per instance, so several games can be open at once; don't reintroduce mutable statics. `ChessStage` reports the game's preferred size, so neither host sets a window size. The stage's toast, modal and drag services are not used yet (see the [[appstage]] skill) — the "Control Panel" and "Settings" are plain `TitledBorder`-wrapped `JPanel`s in the east sidebar, not a menu system or a stage.
 
 ## When to use
 
@@ -53,7 +53,7 @@ Undo/redo (`ChessUiEngine.undoLastMove`) replays `MoveEvent`s through `game.rest
 
 ## Settings pattern
 
-`Options.java` holds one `JCheckBox` per toggle inside a nested `Chooser` class, plus a boolean getter (e.g. `showSquareStrength()`, `isFlipped()`). `ChessUiEngine.createSettings()` adds the checkbox to a `Box.createVerticalBox()` and wires an `ActionListener`. Follow this exact pattern for new toggles — don't introduce a menu or a different settings mechanism.
+`Options.java` holds one `JCheckBox` per toggle inside a nested `Chooser` class, plus a boolean getter (e.g. `showSquareStrength()`, `isFlipped()`). `ChessUiEngine.createSettings()` wires an `ActionListener`. All toggles are laid out in `createSettingsGrid()`, checkboxes on the far left: board-wide toggles above the separator; per-side toggles below it as a text-less White/Black checkbox pair added via `addSideSettingsRow()`. Follow this exact pattern for new toggles — don't introduce a menu or a different settings mechanism.
 
 ## Checklist for changes here
 

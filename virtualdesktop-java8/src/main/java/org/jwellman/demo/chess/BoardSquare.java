@@ -31,7 +31,8 @@ public class BoardSquare extends JPanel {
     private boolean drawControlBadges = true;
     private boolean drawControlIndicators = true;
 
-    private boolean drawXrayBadges = true;
+    private boolean drawWhiteXrayBadges = true;
+    private boolean drawBlackXrayBadges = true;
 
     private static final Color XRAY_BADGE = new Color(126, 58, 212);
     private static final Stroke STROKE_XRAY_RIM = new BasicStroke(2.0f);
@@ -83,8 +84,16 @@ public class BoardSquare extends JPanel {
         this.drawControlIndicators = drawControlIndicators;
     }
 
-    public void setDrawXrayBadges(boolean drawXrayBadges) {
-        this.drawXrayBadges = drawXrayBadges;
+    /**
+     * @param white the side whose potential pressure the badges report
+     * @param draw whether to show the badges for that side
+     */
+    public void setDrawXrayBadges(boolean white, boolean draw) {
+        if (white) {
+            drawWhiteXrayBadges = draw;
+        } else {
+            drawBlackXrayBadges = draw;
+        }
     }
 
     @Override
@@ -237,13 +246,15 @@ public class BoardSquare extends JPanel {
             }
 
             // X-ray badges are independent of the square strength settings above
-            if (drawXrayBadges) {
-                final SquareControlMatrix matrix = game.getControlMatrix();
-                final int right = getWidth() - BADGE_DIAMETER - BADGE_MARGIN;
+            final SquareControlMatrix latent = game.getControlMatrix();
 
-                // White upper left, black upper right
-                drawXrayBadge(g2, matrix.getWhiteLatentCount(this.file, this.rank), BADGE_MARGIN, Color.WHITE);
-                drawXrayBadge(g2, matrix.getBlackLatentCount(this.file, this.rank), right, Color.BLACK);
+            // White upper left, black upper right
+            if (drawWhiteXrayBadges) {
+                drawXrayBadge(g2, latent.getWhiteLatentCount(this.file, this.rank), BADGE_MARGIN, Color.WHITE);
+            }
+            if (drawBlackXrayBadges) {
+                final int right = getWidth() - BADGE_DIAMETER - BADGE_MARGIN;
+                drawXrayBadge(g2, latent.getBlackLatentCount(this.file, this.rank), right, Color.BLACK);
             }
 
         } finally {

@@ -23,6 +23,7 @@ import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLayeredPane;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
@@ -136,13 +137,7 @@ public class ChessUiEngine {
         }
         rebuildBoardBackgroundOrder(options.isFlipped());
 
-        Map<Point, ChessPiece> activePieces = game.getActivePieces();
-        for (Point p : activePieces.keySet()) {
-            ChessPiece piece = activePieces.get(p);
-            ChessPieceToken token = new ChessPieceToken(piece, mouseController);
-            chessBoard.add(token, piece.getPosition());
-            viewTokens.put(piece, token);
-        }
+        placePieces();
 
         // 2. Lock the background panel to the absolute bottom of your JLayeredPane
         chessBoard.add(boardBackground, JLayeredPane.DEFAULT_LAYER);
@@ -167,6 +162,56 @@ public class ChessUiEngine {
         content.add(boardScroller, BorderLayout.CENTER);
         content.add(east, BorderLayout.EAST);
         return content;
+    }
+
+    /**
+     * Create a token for every piece in the game and put it on the board.
+     */
+    private void placePieces() {
+        for (ChessPiece piece : game.getActivePieces().values()) {
+            ChessPieceToken token = new ChessPieceToken(piece, mouseController);
+            // The layer must be explicit: on a restart the board background is
+            // already present and would otherwise be drawn over the new tokens.
+            chessBoard.setLayer(token, LAYER_CHESS_PIECES);
+            chessBoard.add(token, piece.getPosition());
+            viewTokens.put(piece, token);
+        }
+    }
+
+    private void confirmRestart() {
+        Object[] choices = { "Yes", "No" };
+        int answer = JOptionPane.showOptionDialog(view,
+                "Are you sure? The board and move history will be reset.",
+                "Restart Game",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE,
+                null,
+                choices,
+                choices[1]); // default to "No" so a stray Enter keeps the game
+        if (answer == JOptionPane.YES_OPTION) {
+            restart();
+        }
+    }
+
+    /**
+     * Discard the current game and set up a new one. View settings, such as
+     * board orientation, are kept.
+     */
+    public void restart() {
+        // Includes captured and promoted-away tokens that are no longer on the board
+        for (ChessPieceToken token : viewTokens.values()) {
+            chessBoard.remove(token);
+        }
+        viewTokens.clear();
+        undoStack.clear();
+        redoStack.clear();
+
+        game.reset();
+        placePieces();
+        scoresheetPanel.synchronizeHistory(undoStack);
+
+        chessBoard.revalidate();
+        chessBoard.repaint();
     }
 
     public static void main(String[] args) {
@@ -710,8 +755,11 @@ public class ChessUiEngine {
         btn = new JButton("Redo");
         p.add(btn);
 
-        btn = new JButton("Resign");
+        btn = new JButton("Restart");
         p.add(btn);
+        btn.addActionListener(e -> {
+            this.confirmRestart();
+        });
 
         return p;
     }

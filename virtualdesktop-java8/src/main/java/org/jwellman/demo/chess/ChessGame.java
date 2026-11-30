@@ -87,6 +87,20 @@ public class ChessGame {
         initializeStandardBoard();
     }
 
+    /**
+     * Start a new match: standard opening position, white to move, and no
+     * captures or en passant target. The king-exclusion analysis settings
+     * belong to the user rather than the match, so they are kept.
+     */
+    public void reset() {
+        whiteCaptured.clear();
+        blackCaptured.clear();
+        isWhiteTurn = true;
+        enPassantVulnerableSquare = null;
+        currentControlMatrix = new SquareControlMatrix();
+        initializeStandardBoard();
+    }
+
     // --- High-Craft Accessor Methods for the Views ---
 
     public boolean isWhiteTurn() {

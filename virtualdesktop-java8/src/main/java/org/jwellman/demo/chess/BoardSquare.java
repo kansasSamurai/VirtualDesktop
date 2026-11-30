@@ -31,6 +31,13 @@ public class BoardSquare extends JPanel {
     private boolean drawControlBadges = true;
     private boolean drawControlIndicators = true;
 
+    private boolean drawXrayBadges = true;
+
+    private static final Color XRAY_BADGE = new Color(126, 58, 212);
+    private static final Stroke STROKE_XRAY_RIM = new BasicStroke(2.0f);
+    private static final int BADGE_DIAMETER = 14;
+    private static final int BADGE_MARGIN = 4; // inset from the square's edges
+
     private static final Color HIGHLIGHT = new Color(59, 130, 246, 60);
     private static final Stroke STROKE_TARGETTED = new BasicStroke(4.0f);
 
@@ -74,6 +81,10 @@ public class BoardSquare extends JPanel {
 
     public void setDrawControlIndicators(boolean drawControlIndicators) {
         this.drawControlIndicators = drawControlIndicators;
+    }
+
+    public void setDrawXrayBadges(boolean drawXrayBadges) {
+        this.drawXrayBadges = drawXrayBadges;
     }
 
     @Override
@@ -225,9 +236,39 @@ public class BoardSquare extends JPanel {
 
             }
 
+            // X-ray badges are independent of the square strength settings above
+            if (drawXrayBadges) {
+                final SquareControlMatrix matrix = game.getControlMatrix();
+                final int right = getWidth() - BADGE_DIAMETER - BADGE_MARGIN;
+
+                // White upper left, black upper right
+                drawXrayBadge(g2, matrix.getWhiteLatentCount(this.file, this.rank), BADGE_MARGIN, Color.WHITE);
+                drawXrayBadge(g2, matrix.getBlackLatentCount(this.file, this.rank), right, Color.BLACK);
+            }
+
         } finally {
             g2.dispose(); // Guarantee disposal to prevent graphic context memory leaks
         }
+    }
+
+    /**
+     * Draws a potential (x-ray) pressure badge along the top of the square; nothing
+     * is drawn for a zero count. The rim color identifies the side.
+     */
+    private void drawXrayBadge(Graphics2D g2, int count, int x, Color sideColor) {
+        if (count == 0) {
+            return;
+        }
+
+        g2.setColor(XRAY_BADGE);
+        g2.fillOval(x, BADGE_MARGIN, BADGE_DIAMETER, BADGE_DIAMETER);
+
+        g2.setStroke(STROKE_XRAY_RIM);
+        g2.setColor(sideColor);
+        g2.drawOval(x, BADGE_MARGIN, BADGE_DIAMETER, BADGE_DIAMETER);
+
+        g2.setColor(Color.WHITE);
+        drawCenteredString(g2, String.valueOf(count), x, BADGE_MARGIN, BADGE_DIAMETER, BADGE_DIAMETER);
     }
 
     /**

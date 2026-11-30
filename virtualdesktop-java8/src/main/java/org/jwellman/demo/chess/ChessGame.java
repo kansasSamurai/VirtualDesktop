@@ -348,6 +348,7 @@ public class ChessGame {
 
     private void generateMatrix(Map<Point, ChessPiece> activePieces2) {
         this.currentControlMatrix = new SquareControlMatrix();
+        final XrayAnalyzer xray = new XrayAnalyzer(this, currentControlMatrix);
 
         for (final ChessPiece cursorPiece : this.activePieces.values() ) {
             if (cursorPiece.getType() == Type.KING) {
@@ -363,6 +364,7 @@ public class ChessGame {
                 // This lambda block matches the RaycastObserver signature perfectly!
                 currentControlMatrix.incrementControl(coordinate.x, coordinate.y, piece.isWhite());
             });
+            xray.analyze(cursorPiece);
         }
 
     }

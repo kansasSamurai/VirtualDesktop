@@ -10,6 +10,7 @@ public class Options {
         public final JCheckBox FLIP_BOARD = new JCheckBox("Flip Board");
         public final JCheckBox SHOW_CONTROL_BADGES = new JCheckBox("Show Control Badges");
         public final JCheckBox SHOW_SQUARE_STRENGTH = new JCheckBox("Show Square Strength");
+        public final JCheckBox SHOW_XRAY_BADGES = new JCheckBox("Show X-Ray Badges");
         public final JCheckBox IGNORE_WHITE_KING = new JCheckBox("Ignore King (White)");
         public final JCheckBox IGNORE_BLACK_KING = new JCheckBox("Ignore King (Black)");
     }
@@ -22,6 +23,11 @@ public class Options {
         // Any boolean defaults to true must be set here
         Chooser.SHOW_CONTROL_BADGES.setSelected(true);
         Chooser.SHOW_SQUARE_STRENGTH.setSelected(true);
+        Chooser.SHOW_XRAY_BADGES.setSelected(true);
+    }
+
+    public boolean showXrayBadges() {
+        return Chooser.SHOW_XRAY_BADGES.isSelected();
     }
 
     public boolean showSquareStrength() {

@@ -22,6 +22,7 @@ Entry points: `ChessUiEngine.main()` (standalone `JFrame`) and the `SpecChess` v
 | `SquareControlMatrix.java` | 35 | `int[8][8]` attacker-count heatmap, keyed `[file][rank]` |
 | `PromotionChoiceDialog.java` | 45 | Modal promotion picker |
 | `Options.java` | 30 | `Chooser` inner class holding one `JCheckBox` per Settings toggle (`SHOW_SQUARE_STRENGTH`, `FLIP_BOARD`) plus boolean getters |
+| `XrayAnalyzer.java` | ~145 | X-ray pass run by `ChessGame.generateMatrix`: battery support adds to control counts; lines a pawn could open are counted separately as latent (top-corner badges) |
 | `CollisionMap.java` | 28 | Interface abstraction over board occupancy |
 | `RaycastObserver.java` | 17 | Callback interface used by the validator |
 

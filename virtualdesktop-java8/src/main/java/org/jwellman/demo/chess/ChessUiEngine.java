@@ -798,6 +798,15 @@ public class ChessUiEngine {
             chessBoard.repaint();
         });
 
+        this.options.Chooser.SHOW_XRAY_BADGES.addActionListener(e -> {
+            for (BoardSquare[] squares : boardSquareMatrix) {
+                for (BoardSquare square : squares) {
+                    square.setDrawXrayBadges(this.options.showXrayBadges());
+                }
+            }
+            chessBoard.repaint();
+        });
+
         this.options.Chooser.IGNORE_WHITE_KING.addActionListener(e -> {
             game.setExcludeKingFromControl(true, this.options.ignoreWhiteKing());
             chessBoard.repaint();
@@ -812,6 +821,7 @@ public class ChessUiEngine {
         options.add(this.options.Chooser.FLIP_BOARD);
         options.add(this.options.Chooser.SHOW_CONTROL_BADGES);
         options.add(this.options.Chooser.SHOW_SQUARE_STRENGTH);
+        options.add(this.options.Chooser.SHOW_XRAY_BADGES);
         options.add(this.options.Chooser.IGNORE_WHITE_KING);
         options.add(this.options.Chooser.IGNORE_BLACK_KING);
         container.add(options, BorderLayout.WEST);

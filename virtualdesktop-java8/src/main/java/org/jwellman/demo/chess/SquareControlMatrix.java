@@ -10,7 +10,19 @@ public final class SquareControlMatrix {
     private final int[][] whiteControlCount = new int[8][8];
     private final int[][] blackControlCount = new int[8][8];
 
+    // Potential pressure that opens only if a pawn steps out of the way (see XrayAnalyzer)
+    private final int[][] whiteLatentCount = new int[8][8];
+    private final int[][] blackLatentCount = new int[8][8];
+
     // --- Package-Private Mutation Gate (Only the builder/engine writes here) ---
+    void incrementLatent(int file, int rank, boolean isWhite) {
+        if (isWhite) {
+            whiteLatentCount[file][rank]++;
+        } else {
+            blackLatentCount[file][rank]++;
+        }
+    }
+
     void incrementControl(int file, int rank, boolean isWhite) {
         if (isWhite) {
             whiteControlCount[file][rank]++;
@@ -26,6 +38,14 @@ public final class SquareControlMatrix {
 
     public int getBlackAttackerCount(int file, int rank) {
         return blackControlCount[file][rank];
+    }
+
+    public int getWhiteLatentCount(int file, int rank) {
+        return whiteLatentCount[file][rank];
+    }
+
+    public int getBlackLatentCount(int file, int rank) {
+        return blackLatentCount[file][rank];
     }
 
     public boolean isContested(int file, int rank) {

@@ -16,12 +16,33 @@ import java.awt.Point;
  *   <li>behind a pawn on its capture diagonal, for the one square the pawn attacks</li>
  * </ul>
  *
- * <p><b>Latent</b> pressure is counted separately: squares along a diagonal that
- * would open if a pawn in the way stepped forward, up to and including the first
- * piece of either color. A pawn that cannot step forward adds none. The pawn may
- * face either way along the diagonal.</p>
+ * <p><b>Latent</b> pressure is counted separately: squares along a line that would
+ * open if a pawn in the way moved off it, up to and including the first piece of
+ * either color. The pawn may face either way along the line.</p>
+ * <ul>
+ *   <li>on a diagonal or a rank the pawn leaves the line by stepping forward, so a
+ *       pawn that cannot step forward adds none</li>
+ *   <li>on a file the pawn leaves the line only by capturing, so it adds none
+ *       unless it has a capture available now (en passant is not considered)</li>
+ * </ul>
+ *
+ * <p>The supported pawn capture square can be marked latent as well; see
+ * {@code MARK_PAWN_CAPTURE_SQUARE}.</p>
  */
 final class XrayAnalyzer {
+
+    /**
+     * Whether the square a pawn attacks, when supported from behind, is also
+     * marked as latent so that it gets the x-ray indicator. It counts as control
+     * either way.
+     */
+    private static final boolean MARK_PAWN_CAPTURE_SQUARE = true;
+
+    /** Whether to look along a rank, past a pawn that can step off it. */
+    private static final boolean XRAY_RANKS = true;
+
+    /** Whether to look along a file, past a pawn that can capture off it. */
+    private static final boolean XRAY_FILES = true;
 
     private final ChessGame game;
     private final SquareControlMatrix matrix;
@@ -71,8 +92,14 @@ final class XrayAnalyzer {
                 behindBattery = true;
                 continue;
             }
-            if (occupant.isPawn() && isDiagonal(vector)) {
-                analyzeBehindPawn(occupant, square, vector);
+            if (occupant.isPawn()) {
+                if (isFile(vector)) {
+                    if (XRAY_FILES && canCapture(occupant, square)) {
+                        markLatent(square, vector, occupant.isWhite());
+                    }
+                } else if (isDiagonal(vector) || XRAY_RANKS) {
+                    analyzeBehindPawn(occupant, square, vector);
+                }
             }
             return;
         }
@@ -89,6 +116,10 @@ final class XrayAnalyzer {
 
         if (pawnAttacksAlongLine) {
             matrix.incrementControl(square.x, square.y, pawn.isWhite());
+            // Before the blocked-pawn check: this support does not need the pawn to move
+            if (MARK_PAWN_CAPTURE_SQUARE) {
+                matrix.incrementLatent(square.x, square.y, pawn.isWhite());
+            }
         }
 
         final Point ahead = new Point(pawnSquare.x, pawnSquare.y + forward);
@@ -104,13 +135,40 @@ final class XrayAnalyzer {
             square.translate(vector.x, vector.y);
         }
 
+        markLatentFrom(square, vector, pawn.isWhite());
+    }
+
+    /** Marks the line beyond a square, not including that square. */
+    private void markLatent(Point after, Point vector, boolean isWhite) {
+        markLatentFrom(new Point(after.x + vector.x, after.y + vector.y), vector, isWhite);
+    }
+
+    /** Marks squares from the given one up to and including the first piece. */
+    private void markLatentFrom(Point first, Point vector, boolean isWhite) {
+        final Point square = new Point(first);
         while (isOnBoard(square)) {
-            matrix.incrementLatent(square.x, square.y, pawn.isWhite());
+            matrix.incrementLatent(square.x, square.y, isWhite);
             if (game.getPieceAt(square) != null) {
                 return;
             }
             square.translate(vector.x, vector.y);
         }
+    }
+
+    /** Whether an enemy piece stands diagonally ahead of the pawn. */
+    private boolean canCapture(ChessPiece pawn, Point pawnSquare) {
+        final int forward = pawn.isWhite() ? 1 : -1;
+        for (int side = -1; side <= 1; side += 2) {
+            final Point target = new Point(pawnSquare.x + side, pawnSquare.y + forward);
+            if (!isOnBoard(target)) {
+                continue;
+            }
+            final ChessPiece victim = game.getPieceAt(target);
+            if (victim != null && victim.isWhite() != pawn.isWhite()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean slidesAlong(ChessPiece piece, Point vector) {
@@ -128,6 +186,10 @@ final class XrayAnalyzer {
 
     private static boolean isDiagonal(Point vector) {
         return vector.x != 0 && vector.y != 0;
+    }
+
+    private static boolean isFile(Point vector) {
+        return vector.x == 0;
     }
 
     private static boolean isOnBoard(Point square) {

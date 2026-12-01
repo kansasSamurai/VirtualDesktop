@@ -31,6 +31,10 @@ class BoardOverlay extends JComponent {
     private static final Stroke STROKE_XRAY_RING = new BasicStroke(3.0f);
     /** The numbered x-ray badges are switched off for now in favor of the ring. */
     private static final boolean SHOW_XRAY_COUNT_BADGES = false;
+    /** Small white and black dots on the x-ray ring naming the side(s) responsible. */
+    private static final boolean SHOW_XRAY_SIDE_DOTS = true;
+    private static final int XRAY_DOT_DIAMETER = 14;
+    private static final Stroke STROKE_XRAY_DOT = new BasicStroke(1.0f);
     private static final Stroke STROKE_TARGET_RING = new BasicStroke(4.0f);
     private static final Stroke STROKE_XRAY_RIM = new BasicStroke(2.0f);
     private static final Font BADGE_FONT = new Font(Font.SANS_SERIF, Font.BOLD, 10);
@@ -89,10 +93,19 @@ class BoardOverlay extends JComponent {
         final int bottom = height - BADGE_DIAMETER - BADGE_MARGIN;
 
         // Drawn first so that targets and badges stay on top of it
-        final boolean xrayed = (options.showWhiteXrayBadges() && matrix.getWhiteLatentCount(file, rank) > 0)
-                || (options.showBlackXrayBadges() && matrix.getBlackLatentCount(file, rank) > 0);
-        if (xrayed) {
+        final boolean whiteXray = options.showWhiteXrayBadges() && matrix.getWhiteLatentCount(file, rank) > 0;
+        final boolean blackXray = options.showBlackXrayBadges() && matrix.getBlackLatentCount(file, rank) > 0;
+        if (whiteXray || blackXray) {
             paintXrayRing(g2, width);
+        }
+        // After the ring so that they sit on top of it. White upper left, black upper right
+        if (SHOW_XRAY_SIDE_DOTS) {
+            if (whiteXray) {
+                paintXraySideDot(g2, width, -1, Color.WHITE);
+            }
+            if (blackXray) {
+                paintXraySideDot(g2, width, 1, Color.BLACK);
+            }
         }
 
         if (square.isTargeted()) {
@@ -121,6 +134,26 @@ class BoardOverlay extends JComponent {
         g2.setColor(XRAY_RING);
         g2.setStroke(STROKE_XRAY_RING);
         g2.drawOval(ChessPieceToken.RIM_INSET, ChessPieceToken.RIM_INSET, diameter, diameter);
+    }
+
+    /**
+     * A dot centered on the x-ray ring, 45 degrees up from its middle.
+     *
+     * @param side -1 for the upper left of the ring, 1 for the upper right
+     */
+    private void paintXraySideDot(Graphics2D g2, int width, int side, Color fill) {
+        final int center = width / 2;
+        final double radius = center - ChessPieceToken.RIM_INSET;
+        final int offset = (int) Math.round(radius * Math.sqrt(0.5));
+        final int x = center + (side * offset) - (XRAY_DOT_DIAMETER / 2);
+        final int y = center - offset - (XRAY_DOT_DIAMETER / 2);
+
+        g2.setColor(fill);
+        g2.fillOval(x, y, XRAY_DOT_DIAMETER, XRAY_DOT_DIAMETER);
+
+        g2.setColor(XRAY_RING);
+        g2.setStroke(STROKE_XRAY_DOT);
+        g2.drawOval(x, y, XRAY_DOT_DIAMETER, XRAY_DOT_DIAMETER);
     }
 
     /**

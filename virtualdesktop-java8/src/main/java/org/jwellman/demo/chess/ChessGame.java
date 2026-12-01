@@ -76,8 +76,8 @@ public class ChessGame {
     // Encapsulated validation object
     private final ChessMoveValidator validator = new ChessMoveValidator();
 
-    // Encapsulated square control matrix - initialize empty matrix for start of game
-    private SquareControlMatrix currentControlMatrix = new SquareControlMatrix();
+    // Encapsulated square control matrix - calculated for every position, including the opening one
+    private SquareControlMatrix currentControlMatrix;
 
     // Endgame analysis aids: exclude a side's king from its own control contribution
     private boolean excludeWhiteKingFromControl;
@@ -85,6 +85,7 @@ public class ChessGame {
 
     public ChessGame() {
         initializeStandardBoard();
+        refreshControlMatrix();
     }
 
     /**
@@ -97,8 +98,8 @@ public class ChessGame {
         blackCaptured.clear();
         isWhiteTurn = true;
         enPassantVulnerableSquare = null;
-        currentControlMatrix = new SquareControlMatrix();
         initializeStandardBoard();
+        refreshControlMatrix();
     }
 
     // --- High-Craft Accessor Methods for the Views ---

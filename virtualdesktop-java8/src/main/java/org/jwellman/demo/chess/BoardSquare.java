@@ -26,6 +26,11 @@ public class BoardSquare extends JPanel {
     private static Color lightSquare = new Color(235, 236, 208); 
     private static Color darkSquare  = new Color(119, 149, 86);
 
+    /** Flat fill for a square that neither side controls, while square strength is shown. */
+    private static final Color UNCONTROLLED = new Color(155, 155, 155);
+    /** False leaves uncontrolled squares showing the checkerboard. */
+    private static final boolean FILL_UNCONTROLLED_SQUARES = true;
+
     // Options (per square, so that each open board keeps its own settings)
     private boolean drawControlIndicators = true;
 
@@ -169,6 +174,9 @@ public class BoardSquare extends JPanel {
                     }
                     // Paint the clean control anchor strip across the bottom floorboard
                     g2.fillRect(0, yOffset, getWidth(), barHeight);
+                } else if (FILL_UNCONTROLLED_SQUARES) {
+                    g2.setColor(UNCONTROLLED);
+                    g2.fillRect(0, 0, getWidth(), getHeight());
                 }
 
             }

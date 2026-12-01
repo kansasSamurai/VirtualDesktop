@@ -10,7 +10,7 @@ Entry points: `ChessUiEngine.main()` (standalone `JFrame`) and the `SpecChess` v
 |---|---:|---|
 | `ChessUiEngine.java` | ~673 | Main class: Swing wiring, `ChessBoardLayout` (custom `LayoutManager2`), `PieceFlightController` (drag/drop mouse handler), Control Panel/Settings panels, undo/redo, board-flip orchestration |
 | `ChessGame.java` | 423 | Domain model / game state — authoritative. `Map<Point, ChessPiece> activePieces`, turn tracking, en passant, promotion, `submitMove`, `restoreMovedPiece`/`restoreCapturedPiece` for undo |
-| `BoardSquare.java` | 284 | One square's `JPanel` — background color, targeted/highlighted painting, square-strength heatmap overlay. Constructed once with fixed `(rank, file)`; never recreated on flip, only repositioned |
+| `BoardSquare.java` | 284 | One square's `JPanel` — background color, targeted/highlighted painting, square-strength heatmap overlay (uncontrolled squares flat gray, `FILL_UNCONTROLLED_SQUARES`). Constructed once with fixed `(rank, file)`; never recreated on flip, only repositioned |
 | `ChessGutterBorder.java` | 174 | Custom `EmptyBorder` painting the 40px perimeter gutter: background wash, turn-indicator pill (`drawNewPlayerIndicator`, orientation-aware via `flipped`), placeholder captured-piece bank slots (decorative, not orientation-aware — no real per-color data feeds them) |
 | `ChessPiece.java` | 197 | Domain piece: type, color, `position` (logical `Point`), movement vectors |
 | `ChessMoveValidator.java` | 129 | Raycasting move/attack-square generator, logical-coordinate only |

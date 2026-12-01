@@ -67,8 +67,11 @@ public class ChessUiEngine {
     // Inside your BoardView / BoardController layer, NOT the domain
     private final Map<ChessPiece, ChessPieceToken> viewTokens = new HashMap<>();
 
-    private static final int BOARD_BORDER_SIZE = 40;
-    private static final int BOARD_SIZE = 640;
+    private static final int SQUARE_SIZE = 70;
+    private static final int BANK_SIZE = 40; // outer band: captured slots, turn and material badges
+    private static final int COORDINATE_STRIP_SIZE = 16; // inner band: rank and file labels
+    private static final int BOARD_BORDER_SIZE = BANK_SIZE + COORDINATE_STRIP_SIZE;
+    private static final int BOARD_SIZE = (SQUARE_SIZE * 8) + (BOARD_BORDER_SIZE * 2);
     public static final Integer LAYER_BOARD_SQUARES = Integer.valueOf(0);
     public static final Integer LAYER_CHESS_PIECES  = Integer.valueOf(20);
     public static final Integer LAYER_DECORATIONS   = Integer.valueOf(30); // markers drawn over the pieces
@@ -150,7 +153,7 @@ public class ChessUiEngine {
 
         // Force it to fill the entire board canvas via your layout manager
         boardBackground.setBounds(0, 0, BOARD_SIZE, BOARD_SIZE);
-        gutterBorder = new ChessGutterBorder(BOARD_BORDER_SIZE, game);
+        gutterBorder = new ChessGutterBorder(BANK_SIZE, COORDINATE_STRIP_SIZE, game);
         boardBackground.setBorder(gutterBorder);
 
         // 3. Markers go on their own sheet above the pieces (but below a dragged piece)
@@ -423,6 +426,12 @@ public class ChessUiEngine {
             if (!(e.getSource() instanceof JComponent)) 
                 return;
 
+            // A release only ends a drag that mousePressed started; it starts none for
+            // the side that is not on the move
+            if (dragStartOffset == null) {
+                return;
+            }
+
             ChessPieceToken token = (ChessPieceToken) e.getSource();
             ChessPiece piece = token.getPiece();
             JLayeredPane board = (JLayeredPane) token.getParent();
@@ -438,16 +447,19 @@ public class ChessUiEngine {
             int centerX = token.getX() + (token.getWidth() / 2) - BOARD_BORDER_SIZE;
             int centerY = token.getY() + (token.getHeight() / 2) - BOARD_BORDER_SIZE;
 
-            int screenCol = (int) (centerX / squareSize);
-            int screenRow = (int) (centerY / squareSize);
+            // floor, not a cast: a cast rounds toward zero, which would put a drop just
+            // off the left or top edge on the first column or row
+            int screenCol = (int) Math.floor(centerX / squareSize);
+            int screenRow = (int) Math.floor(centerY / squareSize);
             boolean flipped = layout.isFlipped();
             int targetFile = flipped ? (7 - screenCol) : screenCol;
             int targetRank = flipped ? screenRow : (7 - screenRow);
 
             Point droppedAt = new Point(targetFile, targetRank);
 
-            // Check if this specific drop triggers the promotion state
-            if (game.isPromotionPending(token.getPiece(), droppedAt)) {
+            // Check if this specific drop triggers the promotion state. It only looks at the
+            // rank, so the move must also be a valid one (which implies it is on the board)
+            if (game.isPromotionPending(token.getPiece(), droppedAt) && validDestinations.contains(droppedAt)) {
 
                 // 1. Pause the loop and block the UI with our modal choice selection
                 new PromotionChoiceDialog(chessBoard, piece.isWhite(), (chosenType) -> {

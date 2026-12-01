@@ -17,24 +17,40 @@ import javax.swing.border.EmptyBorder;
  * around the perimeter, while acting as a responsive canvas to render 
  * captured piece banks and status metrics outside the layout manager's grid.
  * captured piece bank slots, and dynamic player turn indicators in a single loop.
+ *
+ * <p>Every side is the same width: the size of a bank band (captured slots and
+ * badges) plus that of a coordinate strip (rank and file labels). On the left and
+ * bottom the strip is next to the board. The right strip is blank, and so is the
+ * top one, which by default sits outside the top bank; see
+ * {@code TOP_BANK_AGAINST_BOARD}.</p>
  */
 @SuppressWarnings("serial")
 public class ChessGutterBorder extends EmptyBorder {
 
+    /** True puts the blank strip above the top bank; false puts it between the bank and the board. */
+    private static final boolean TOP_BANK_AGAINST_BOARD = true;
+
     private final ChessGame game; // Authoritative source of truth for turn states
+    private final int bankSize;
+    private final int coordinateStrip;
     private boolean flipped;
 
     private final Color gutterBgColor = new Color(45, 45, 45);
     private final Color slotBorderColor = new Color(140, 140, 140);
     private final Color slotFillColor = new Color(55, 55, 55);
+    private final Color coordinateColor = new Color(190, 190, 190);
+    private final Font coordinateFont = new Font("SansSerif", Font.BOLD, 11);
 
     /**
-     * Define the structural margin parameters.
-     * Top/Bottom are given extra breathing room (e.g., 50px) to act as banks,
-     * while Left/Right keep a defensive padding (e.g., 20px) to prevent drag-clipping.
+     * @param bankSize thickness of the outer band on each side
+     * @param coordinateStrip thickness of the label strip between that band and the board
+     * @param game source of the turn and material state
      */
-    public ChessGutterBorder(int size, ChessGame game) {
-        super(size, size, size, size);
+    public ChessGutterBorder(int bankSize, int coordinateStrip, ChessGame game) {
+        super(bankSize + coordinateStrip, bankSize + coordinateStrip,
+                bankSize + coordinateStrip, bankSize + coordinateStrip);
+        this.bankSize = bankSize;
+        this.coordinateStrip = coordinateStrip;
         this.game = game;
     }
 
@@ -67,12 +83,10 @@ public class ChessGutterBorder extends EmptyBorder {
 //            drawPlayerIndicator(x, y, width, height, g2, indicatorAtBottom);
             drawNewPlayerIndicator(x, y, width, height, g2, indicatorAtBottom);
             drawMaterialBadge(x, y, width, height, g2);
-            
-            
-            
-            
+            drawCoordinates(x, y, width, height, g2);
+
             // 3. Project responsive placeholder slots for captured elements
-            int slotSize = Math.min(top, bottom) - 16; // Auto-scale slots to match the inset pad
+            int slotSize = bankSize - 16; // Auto-scale slots to match the inset pad
             int totalSlots = 3;
             int gap = 8;
 
@@ -81,11 +95,11 @@ public class ChessGutterBorder extends EmptyBorder {
             int startX = x + (width - totalBlockWidth) / 2;
 
             // Render the Top Bank (e.g., Black Captured Pieces)
-            int topY = y + (top - slotSize) / 2;
+            int topY = y + topBankOffset() + (bankSize - slotSize) / 2;
             drawCapturedSlots(g2, startX, topY, slotSize, totalSlots, gap);
 
             // Render the Bottom Bank (e.g., White Captured Pieces)
-            int bottomY = y + height - bottom + (bottom - slotSize) / 2;
+            int bottomY = y + height - bankSize + (bankSize - slotSize) / 2;
             drawCapturedSlots(g2, startX, bottomY, slotSize, totalSlots, gap);
 
         } finally {
@@ -106,10 +120,10 @@ public class ChessGutterBorder extends EmptyBorder {
         int indicatorY;
         if (whiteOnClock) {
             // Centered perfectly within the bottom bank row
-            indicatorY = y + height - bottom + (bottom - indicatorSize) / 2;
+            indicatorY = y + height - bankSize + (bankSize - indicatorSize) / 2;
         } else {
             // Centered perfectly within the top bank row
-            indicatorY = y + (top - indicatorSize) / 2;
+            indicatorY = y + topBankOffset() + (bankSize - indicatorSize) / 2;
         }
 
         // Draw the structural slot housing for the token
@@ -149,8 +163,8 @@ public class ChessGutterBorder extends EmptyBorder {
         int badgeX = pillX - 8 - badgeWidth;
 
         int badgeY = badgeAtBottom
-                ? y + height - bottom + (bottom - badgeHeight) / 2
-                : y + (top - badgeHeight) / 2;
+                ? y + height - bankSize + (bankSize - badgeHeight) / 2
+                : y + topBankOffset() + (bankSize - badgeHeight) / 2;
 
         g2.setColor(slotFillColor);
         g2.fillRoundRect(badgeX, badgeY, badgeWidth, badgeHeight, 8, 8);
@@ -162,6 +176,39 @@ public class ChessGutterBorder extends EmptyBorder {
         g2.setColor(Color.WHITE);
         int textX = badgeX + (badgeWidth - textWidth) / 2;
         int textY = badgeY + ((badgeHeight - fm.getHeight()) / 2) + fm.getAscent();
+        g2.drawString(text, textX, textY);
+    }
+
+    /** Distance from the top edge of the border to the top bank band. */
+    private int topBankOffset() {
+        return TOP_BANK_AGAINST_BOARD ? coordinateStrip : 0;
+    }
+
+    /** File letters below the board and rank numbers to its left, following its orientation. */
+    private void drawCoordinates(int x, int y, int width, int height, Graphics2D g2) {
+        final int squareWidth = (width - left - right) / 8;
+        final int squareHeight = (height - top - bottom) / 8;
+
+        g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        g2.setFont(coordinateFont);
+        g2.setColor(coordinateColor);
+
+        for (int i = 0; i < 8; i++) {
+            // i counts columns from the left and rows from the top, as seen on screen
+            final String file = String.valueOf((char) ('a' + (flipped ? 7 - i : i)));
+            drawCentered(g2, file, x + left + (i * squareWidth), y + height - bottom,
+                    squareWidth, coordinateStrip);
+
+            final String rank = String.valueOf(flipped ? i + 1 : 8 - i);
+            drawCentered(g2, rank, x + left - coordinateStrip, y + top + (i * squareHeight),
+                    coordinateStrip, squareHeight);
+        }
+    }
+
+    private void drawCentered(Graphics2D g2, String text, int x, int y, int width, int height) {
+        final FontMetrics fm = g2.getFontMetrics();
+        final int textX = x + (width - fm.stringWidth(text)) / 2;
+        final int textY = y + ((height - fm.getHeight()) / 2) + fm.getAscent();
         g2.drawString(text, textX, textY);
     }
 

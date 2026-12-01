@@ -11,7 +11,7 @@ Entry points: `ChessUiEngine.main()` (standalone `JFrame`) and the `SpecChess` v
 | `ChessUiEngine.java` | ~673 | Main class: Swing wiring, `ChessBoardLayout` (custom `LayoutManager2`), `PieceFlightController` (drag/drop mouse handler), Control Panel/Settings panels, undo/redo, board-flip orchestration |
 | `ChessGame.java` | 423 | Domain model / game state — authoritative. `Map<Point, ChessPiece> activePieces`, turn tracking, en passant, promotion, `submitMove`, `restoreMovedPiece`/`restoreCapturedPiece` for undo |
 | `BoardSquare.java` | 284 | One square's `JPanel` — background color, targeted/highlighted painting, square-strength heatmap overlay (uncontrolled squares flat gray, `FILL_UNCONTROLLED_SQUARES`). Constructed once with fixed `(rank, file)`; never recreated on flip, only repositioned |
-| `ChessGutterBorder.java` | 174 | Custom `EmptyBorder` painting the 40px perimeter gutter: background wash, turn-indicator pill (`drawNewPlayerIndicator`, orientation-aware via `flipped`), placeholder captured-piece bank slots (decorative, not orientation-aware — no real per-color data feeds them) |
+| `ChessGutterBorder.java` | 174 | Custom `EmptyBorder` painting the 56px perimeter gutter (16px coordinate strip next to the board, 40px outer bank band): file/rank labels (orientation-aware), background wash, turn-indicator pill (`drawNewPlayerIndicator`, orientation-aware via `flipped`), placeholder captured-piece bank slots (decorative, not orientation-aware — no real per-color data feeds them) |
 | `ChessPiece.java` | 197 | Domain piece: type, color, `position` (logical `Point`), movement vectors |
 | `ChessMoveValidator.java` | 129 | Raycasting move/attack-square generator, logical-coordinate only |
 | `ChessPieceToken.java` | 105 | `JToggleButton`-based piece view widget (circle + glyph); orientation-agnostic rendering (no directional shape) |
@@ -27,7 +27,7 @@ Entry points: `ChessUiEngine.main()` (standalone `JFrame`) and the `SpecChess` v
 | `CollisionMap.java` | 28 | Interface abstraction over board occupancy |
 | `RaycastObserver.java` | 17 | Callback interface used by the validator |
 
-No coordinate labels (a–h / 1–8) are drawn anywhere in the app.
+Coordinate labels (a–h below the board, 1–8 to its left) are painted by `ChessGutterBorder`.
 
 ## Coordinate system
 

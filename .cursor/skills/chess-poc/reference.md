@@ -23,6 +23,7 @@ Entry points: `ChessUiEngine.main()` (standalone `JFrame`) and the `SpecChess` v
 | `PromotionChoiceDialog.java` | 45 | Modal promotion picker |
 | `Options.java` | 30 | `Chooser` inner class holding one `JCheckBox` per Settings toggle (`SHOW_SQUARE_STRENGTH`, `FLIP_BOARD`) plus boolean getters |
 | `XrayAnalyzer.java` | ~145 | X-ray pass run by `ChessGame.generateMatrix`: battery support adds to control counts; lines a pawn could open are counted separately as latent (top-corner badges) |
+| `BoardOverlay.java` | ~180 | Transparent sheet at `LAYER_DECORATIONS` (above pieces, below the dragged piece) drawing target dots/rings and all badges; whole-square fills stay in `BoardSquare` |
 | `CollisionMap.java` | 28 | Interface abstraction over board occupancy |
 | `RaycastObserver.java` | 17 | Callback interface used by the validator |
 
@@ -57,7 +58,7 @@ Non-flipped: white at the bottom, a-file on the left (standard). Flipped: 180° 
 
 - `ChessUiEngine.boardSquareMatrix` — `BoardSquare[8][8]`, indexed `[file][rank]`, logical-coordinate lookup, flip-safe by construction
 - `ChessUiEngine.viewTokens` — `Map<ChessPiece, ChessPieceToken>`
-- `BoardSquare.drawControlIndicators` / `drawControlBadges` — per square, set on every square by the Settings checkboxes
+- `BoardSquare.drawControlIndicators` — per square, set on every square by the "Show Square Strength" checkbox (`BoardOverlay` reads the badge settings from `Options` directly)
 
 None of these are `static`: the desktop can open several games at once.
 

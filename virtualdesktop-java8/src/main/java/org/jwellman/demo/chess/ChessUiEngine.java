@@ -71,6 +71,7 @@ public class ChessUiEngine {
     private static final int BOARD_SIZE = 640;
     public static final Integer LAYER_BOARD_SQUARES = Integer.valueOf(0);
     public static final Integer LAYER_CHESS_PIECES  = Integer.valueOf(20);
+    public static final Integer LAYER_DECORATIONS   = Integer.valueOf(30); // markers drawn over the pieces
     // (And remember, your dragging piece temporarily jumps up to JLayeredPane.DRAG_LAYER)
 
     @SuppressWarnings("serial")
@@ -151,6 +152,11 @@ public class ChessUiEngine {
         boardBackground.setBounds(0, 0, BOARD_SIZE, BOARD_SIZE);
         gutterBorder = new ChessGutterBorder(BOARD_BORDER_SIZE, game);
         boardBackground.setBorder(gutterBorder);
+
+        // 3. Markers go on their own sheet above the pieces (but below a dragged piece)
+        BoardOverlay overlay = new BoardOverlay(game, boardSquareMatrix, options);
+        chessBoard.add(overlay, LAYER_DECORATIONS);
+        overlay.setBounds(0, 0, BOARD_SIZE, BOARD_SIZE);
 
         boardWrapper.add(chessBoard);
 
@@ -772,15 +778,6 @@ public class ChessUiEngine {
         return p;
     }
 
-    private void setDrawXrayBadges(boolean white, boolean draw) {
-        for (BoardSquare[] squares : boardSquareMatrix) {
-            for (BoardSquare square : squares) {
-                square.setDrawXrayBadges(white, draw);
-            }
-        }
-        chessBoard.repaint();
-    }
-
     /**
      * One grid for all settings, so that every checkbox column starts at the left
      * edge: the board-wide options first, then a column per side for the options
@@ -856,12 +853,8 @@ public class ChessUiEngine {
             this.setFlipped(this.options.isFlipped());
         });
 
+        // The overlay reads the badge settings as it paints, so a repaint is all they need
         this.options.Chooser.SHOW_CONTROL_BADGES.addActionListener(e -> {
-            for (BoardSquare[] squares : boardSquareMatrix) {
-                for (BoardSquare square : squares) {
-                    square.setDrawControlBadges(this.options.showControlBadges());
-                }
-            }
             chessBoard.repaint();
         });
 
@@ -875,11 +868,11 @@ public class ChessUiEngine {
         });
 
         this.options.Chooser.SHOW_WHITE_XRAY_BADGES.addActionListener(e -> {
-            setDrawXrayBadges(true, this.options.showWhiteXrayBadges());
+            chessBoard.repaint();
         });
 
         this.options.Chooser.SHOW_BLACK_XRAY_BADGES.addActionListener(e -> {
-            setDrawXrayBadges(false, this.options.showBlackXrayBadges());
+            chessBoard.repaint();
         });
 
         this.options.Chooser.IGNORE_WHITE_KING.addActionListener(e -> {

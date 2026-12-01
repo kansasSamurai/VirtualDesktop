@@ -787,6 +787,8 @@ public class ChessUiEngine {
             this.confirmRestart();
         });
 
+        p.add(new PgnExportButton(undoStack));
+
         return p;
     }
 

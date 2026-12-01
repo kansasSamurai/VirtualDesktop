@@ -24,6 +24,8 @@ Entry points: `ChessUiEngine.main()` (standalone `JFrame`) and the `SpecChess` v
 | `Options.java` | 30 | `Chooser` inner class holding one `JCheckBox` per Settings toggle (`SHOW_SQUARE_STRENGTH`, `FLIP_BOARD`) plus boolean getters |
 | `XrayAnalyzer.java` | ~195 | X-ray pass run by `ChessGame.generateMatrix`: battery support adds to control counts; lines a pawn could open (diagonal/rank by stepping, file by capturing; `XRAY_RANKS`, `XRAY_FILES`) are counted separately as latent (shown by `BoardOverlay`); `MARK_PAWN_CAPTURE_SQUARE` also marks a supported pawn capture square latent |
 | `BoardOverlay.java` | ~180 | Transparent sheet at `LAYER_DECORATIONS` (above pieces, below the dragged piece) drawing target dots/rings, control badges and an x-ray ring on every square under latent pressure, empty or not, with white/black side dots on it (`SHOW_XRAY_SIDE_DOTS`) (numbered x-ray badges are off via `SHOW_XRAY_COUNT_BADGES`); whole-square fills stay in `BoardSquare` |
+| `PgnExporter.java` | ~220 | Replays the history on a private board to write PGN in standard algebraic notation (no `+`/`#` yet) |
+| `PgnExportButton.java` | ~120 | Copy/save menu next to Undo and Restart; reports by toast on the stage. Planned rule work: `docs/features/chess/ROADMAP.md` |
 | `CollisionMap.java` | 28 | Interface abstraction over board occupancy |
 | `RaycastObserver.java` | 17 | Callback interface used by the validator |
 

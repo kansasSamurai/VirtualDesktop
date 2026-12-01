@@ -24,6 +24,9 @@ import org.jwellman.demo.chess.ChessUiEngine.PieceFlightController;
 @SuppressWarnings("serial")
 public class ChessPieceToken extends JToggleButton {
 
+    /** Distance from the token's edge to its circle; {@link BoardOverlay} draws on the same circle. */
+    static final int RIM_INSET = 12; // 6
+
     private final String glyph;
     private final Color pieceColor;
 
@@ -57,7 +60,7 @@ public class ChessPieceToken extends JToggleButton {
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
-            int pad = 12; // 6
+            int pad = RIM_INSET;
             int size = getWidth() - (pad * 2);
 
             // Check z-stack positioning via the LayeredPane hierarchy state

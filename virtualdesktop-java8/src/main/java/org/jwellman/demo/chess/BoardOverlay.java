@@ -15,7 +15,7 @@ import javax.swing.SwingUtilities;
 
 /**
  * A transparent sheet over the whole board that draws every marker above the
- * pieces: move targets, control badges and x-ray badges. Fills that color a whole
+ * pieces: move targets, control badges and x-ray markers. Fills that color a whole
  * square belong underneath the pieces, in {@link BoardSquare}.
  *
  * <p>Marker positions are taken from the squares themselves, so board orientation
@@ -27,6 +27,10 @@ class BoardOverlay extends JComponent {
     private static final Color TARGET_RING = new Color(180, 180, 180, 180);
     private static final Color TARGET_DOT = new Color(90, 90, 90, 180);
     private static final Color XRAY_BADGE = new Color(126, 58, 212);
+    private static final Color XRAY_RING = new Color(224, 64, 251);
+    private static final Stroke STROKE_XRAY_RING = new BasicStroke(3.0f);
+    /** The numbered x-ray badges are switched off for now in favor of the ring. */
+    private static final boolean SHOW_XRAY_COUNT_BADGES = false;
     private static final Stroke STROKE_TARGET_RING = new BasicStroke(4.0f);
     private static final Stroke STROKE_XRAY_RIM = new BasicStroke(2.0f);
     private static final Font BADGE_FONT = new Font(Font.SANS_SERIF, Font.BOLD, 10);
@@ -84,6 +88,13 @@ class BoardOverlay extends JComponent {
         final int top = BADGE_MARGIN;
         final int bottom = height - BADGE_DIAMETER - BADGE_MARGIN;
 
+        // Drawn first so that targets and badges stay on top of it
+        final boolean xrayed = (options.showWhiteXrayBadges() && matrix.getWhiteLatentCount(file, rank) > 0)
+                || (options.showBlackXrayBadges() && matrix.getBlackLatentCount(file, rank) > 0);
+        if (xrayed) {
+            paintXrayRing(g2, width);
+        }
+
         if (square.isTargeted()) {
             paintTarget(g2, game.hasPieceAt(file, rank), width);
         }
@@ -96,12 +107,20 @@ class BoardOverlay extends JComponent {
         }
 
         // White upper left, black upper right
-        if (options.showWhiteXrayBadges()) {
+        if (SHOW_XRAY_COUNT_BADGES && options.showWhiteXrayBadges()) {
             drawXrayBadge(g2, matrix.getWhiteLatentCount(file, rank), left, top, Color.WHITE);
         }
-        if (options.showBlackXrayBadges()) {
+        if (SHOW_XRAY_COUNT_BADGES && options.showBlackXrayBadges()) {
             drawXrayBadge(g2, matrix.getBlackLatentCount(file, rank), right, top, Color.BLACK);
         }
+    }
+
+    /** The same circle as a piece's rim, so it covers that rim when the square is occupied. */
+    private void paintXrayRing(Graphics2D g2, int width) {
+        final int diameter = width - (ChessPieceToken.RIM_INSET * 2);
+        g2.setColor(XRAY_RING);
+        g2.setStroke(STROKE_XRAY_RING);
+        g2.drawOval(ChessPieceToken.RIM_INSET, ChessPieceToken.RIM_INSET, diameter, diameter);
     }
 
     /**

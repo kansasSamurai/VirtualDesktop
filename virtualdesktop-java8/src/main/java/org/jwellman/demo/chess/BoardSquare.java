@@ -20,6 +20,7 @@ public class BoardSquare extends JPanel {
     private boolean highlighted = false;
     private boolean pushPinned = false;
     private Color markColor = null;
+    private Options options;
     private int rank;
     private int file;
 
@@ -89,6 +90,11 @@ public class BoardSquare extends JPanel {
 
     // --- Reactive Setters ---
 
+    /** The display settings, read while painting. Without them no king coloring is done. */
+    void setOptions(Options options) {
+        this.options = options;
+    }
+
     void setMarkColor(Color markColor) {
         if (this.markColor != markColor) {
             this.markColor = markColor;
@@ -119,6 +125,45 @@ public class BoardSquare extends JPanel {
 
     public void setDrawControlIndicators(boolean drawControlIndicators) {
         this.drawControlIndicators = drawControlIndicators;
+    }
+
+    /**
+     * For a square next to a king that is being ignored (Ignore King ticked): red if the king cannot
+     * go there (own piece, or controlled by the opponent), green if it is free.
+     * Squares holding an opposing piece are left alone. Returns null for no coloring.
+     * Computed while painting, so it always follows the current position and settings.
+     */
+    private Color kingZoneColor() {
+        if (options == null || !options.autoMarkKingSquares()) {
+            return null;
+        }
+
+        for (boolean whiteKing : new boolean[] { true, false }) {
+            if (!options.ignoreKing(whiteKing)) {
+                continue; // only done while that king is being ignored
+            }
+            final ChessPiece king = game.getKing(whiteKing);
+            if (king == null) {
+                continue;
+            }
+            final Point kingAt = king.getPosition();
+            final int distance = Math.max(Math.abs(kingAt.x - file), Math.abs(kingAt.y - rank));
+            if (distance != 1) {
+                continue; // not one of the (up to) eight squares around the king
+            }
+
+            if (game.hasPieceAt(file, rank)) {
+                final boolean ownPiece = game.getPieceAt(new Point(file, rank)).isWhite() == whiteKing;
+                return ownPiece ? MARK_RED : null;
+            }
+
+            final SquareControlMatrix matrix = game.getControlMatrix();
+            final int opponentControl = whiteKing
+                    ? matrix.getBlackAttackerCount(file, rank)
+                    : matrix.getWhiteAttackerCount(file, rank);
+            return opponentControl > 0 ? MARK_RED : MARK_GREEN;
+        }
+        return null;
     }
 
     @Override
@@ -212,6 +257,13 @@ public class BoardSquare extends JPanel {
                     g2.fillRect(0, 0, getWidth(), getHeight());
                 }
 
+            }
+
+            // Automatic king-escape coloring sits under the user's own marks
+            final Color kingZone = kingZoneColor();
+            if (kingZone != null) {
+                g2.setColor(kingZone);
+                g2.fillRect(0, 0, getWidth(), getHeight());
             }
 
             // The user's own color mark goes last so the control fills cannot hide it

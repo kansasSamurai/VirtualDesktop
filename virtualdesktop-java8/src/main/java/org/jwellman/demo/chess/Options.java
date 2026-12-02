@@ -15,6 +15,7 @@ public class Options {
         public final JCheckBox SHOW_BLACK_XRAY_BADGES = new JCheckBox();
         public final JCheckBox IGNORE_WHITE_KING = new JCheckBox();
         public final JCheckBox IGNORE_BLACK_KING = new JCheckBox();
+        public final JCheckBox AUTO_MARK_KING_SQUARES = new JCheckBox("Auto-Mark King Squares");
     }
 
     // ================================================================
@@ -27,6 +28,17 @@ public class Options {
         Chooser.SHOW_SQUARE_STRENGTH.setSelected(true);
         Chooser.SHOW_WHITE_XRAY_BADGES.setSelected(true);
         Chooser.SHOW_BLACK_XRAY_BADGES.setSelected(true);
+        Chooser.AUTO_MARK_KING_SQUARES.setSelected(true);
+    }
+
+    /** Whether the squares around a king are colored by availability (only for a king being ignored). */
+    public boolean autoMarkKingSquares() {
+        return Chooser.AUTO_MARK_KING_SQUARES.isSelected();
+    }
+
+    /** True if the king of the given side is excluded from the control counts. */
+    public boolean ignoreKing(boolean white) {
+        return white ? ignoreWhiteKing() : ignoreBlackKing();
     }
 
     public boolean showWhiteXrayBadges() {

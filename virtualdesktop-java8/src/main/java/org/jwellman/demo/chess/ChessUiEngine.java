@@ -141,6 +141,7 @@ public class ChessUiEngine {
             for (int file = 0; file < 8; file++) {
                 Color bg = ((file + rank) % 2 == 0) ? darkSquare : lightSquare;
                 BoardSquare square = new BoardSquare(game, bg, rank, file);
+                square.setOptions(options);
                 square.addMouseListener(mouseController); // for right clicks on empty squares
                 boardSquareMatrix[file][rank] = square;
             }
@@ -874,8 +875,10 @@ public class ChessUiEngine {
         p.add(options.Chooser.SHOW_CONTROL_BADGES, c);
         c.gridy = 2;
         p.add(options.Chooser.SHOW_SQUARE_STRENGTH, c);
-
         c.gridy = 3;
+        p.add(options.Chooser.AUTO_MARK_KING_SQUARES, c);
+
+        c.gridy = 4;
         c.fill = GridBagConstraints.HORIZONTAL;
         c.insets = new Insets(4, 0, 4, 0);
         p.add(new JSeparator(), c);
@@ -883,15 +886,15 @@ public class ChessUiEngine {
         c = new GridBagConstraints();
         c.anchor = GridBagConstraints.WEST;
         c.insets = new Insets(0, 0, 0, 4);
-        c.gridy = 4;
+        c.gridy = 5;
         c.gridx = 0;
         p.add(new JLabel("White"), c);
         c.gridx = 1;
         p.add(new JLabel("Black"), c);
 
-        addSideSettingsRow(p, 5, "X-Ray Badges",
+        addSideSettingsRow(p, 6, "X-Ray Badges",
                 options.Chooser.SHOW_WHITE_XRAY_BADGES, options.Chooser.SHOW_BLACK_XRAY_BADGES);
-        addSideSettingsRow(p, 6, "Ignore King",
+        addSideSettingsRow(p, 7, "Ignore King",
                 options.Chooser.IGNORE_WHITE_KING, options.Chooser.IGNORE_BLACK_KING);
 
         return p;
@@ -941,6 +944,10 @@ public class ChessUiEngine {
                     square.setDrawControlIndicators(this.options.showSquareStrength());
                 }
             }
+            chessBoard.repaint();
+        });
+
+        this.options.Chooser.AUTO_MARK_KING_SQUARES.addActionListener(e -> {
             chessBoard.repaint();
         });
 

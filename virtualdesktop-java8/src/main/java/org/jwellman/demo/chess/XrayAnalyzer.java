@@ -26,6 +26,11 @@ import java.awt.Point;
  *       unless it has a capture available now (en passant is not considered)</li>
  * </ul>
  *
+ * <p>A knight in the way adds latent pressure on the squares beyond it, up to and
+ * including the first piece, provided it has a move available. Every knight move
+ * leaves the line, so direction does not matter. A knight does not attack along the
+ * line, so it adds no control.</p>
+ *
  * <p>The supported pawn capture square can be marked latent as well; see
  * {@code MARK_PAWN_CAPTURE_SQUARE}.</p>
  */
@@ -43,6 +48,9 @@ final class XrayAnalyzer {
 
     /** Whether to look along a file, past a pawn that can capture off it. */
     private static final boolean XRAY_FILES = true;
+
+    /** Whether to look past a knight, which opens the line with any move it can make. */
+    private static final boolean XRAY_KNIGHTS = true;
 
     private final ChessGame game;
     private final SquareControlMatrix matrix;
@@ -100,6 +108,9 @@ final class XrayAnalyzer {
                 } else if (isDiagonal(vector) || XRAY_RANKS) {
                     analyzeBehindPawn(occupant, square, vector);
                 }
+            } else if (XRAY_KNIGHTS && occupant.getType() == ChessPiece.Type.KNIGHT && canLeave(occupant)) {
+                // Every knight move leaves the line, so any available move opens it
+                markLatent(square, vector, occupant.isWhite());
             }
             return;
         }
@@ -165,6 +176,22 @@ final class XrayAnalyzer {
             }
             final ChessPiece victim = game.getPieceAt(target);
             if (victim != null && victim.isWhite() != pawn.isWhite()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether the knight has a destination that is on the board and not held by a friendly piece. */
+    private boolean canLeave(ChessPiece knight) {
+        final Point start = knight.getPosition();
+        for (final Point leap : ChessMoveVectors.KNIGHT_LEAPS) {
+            final Point target = new Point(start.x + leap.x, start.y + leap.y);
+            if (!isOnBoard(target)) {
+                continue;
+            }
+            final ChessPiece occupant = game.getPieceAt(target);
+            if (occupant == null || occupant.isWhite() != knight.isWhite()) {
                 return true;
             }
         }

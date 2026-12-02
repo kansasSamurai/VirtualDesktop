@@ -49,6 +49,8 @@ Future plans include maintaining two parallel versions:
 1. **Java 8 compatible** - Maintains compatibility with legacy dependencies
 2. **Java 9+ compatible** - Leverages modern Java features (targeting current Java releases)
 
+Details, including the embedded server and Spring Boot plans, are in `docs/ROADMAP.md`.
+
 ### Building the Project
 
 ```bash

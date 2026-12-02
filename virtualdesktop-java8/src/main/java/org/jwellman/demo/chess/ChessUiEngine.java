@@ -224,6 +224,7 @@ public class ChessUiEngine {
         for (BoardSquare[] fileOfSquares : boardSquareMatrix) {
             for (BoardSquare square : fileOfSquares) {
                 square.setPushPinned(false);
+                square.setMarkColor(null);
             }
         }
 
@@ -233,6 +234,15 @@ public class ChessUiEngine {
 
         chessBoard.revalidate();
         chessBoard.repaint();
+    }
+
+    /** Remove every user color mark. Push pins are left alone. */
+    private void clearSquareMarks() {
+        for (BoardSquare[] fileOfSquares : boardSquareMatrix) {
+            for (BoardSquare square : fileOfSquares) {
+                square.setMarkColor(null);
+            }
+        }
     }
 
     public static void main(String[] args) {
@@ -349,7 +359,8 @@ public class ChessUiEngine {
          * @return true if the event was a popup trigger, whether or not it did anything
          */
         private boolean handlePopupTrigger(MouseEvent e) {
-            if (!e.isPopupTrigger()) {
+            // Real right button only: on a Mac, ctrl+left click is also a popup trigger
+            if (!e.isPopupTrigger() || !SwingUtilities.isRightMouseButton(e)) {
                 return false;
             }
 
@@ -360,7 +371,12 @@ public class ChessUiEngine {
                 final Component under = boardBackground.getComponentAt(at);
                 if (under instanceof BoardSquare) {
                     final BoardSquare square = (BoardSquare) under;
-                    square.setPushPinned(!square.isPushPinned());
+                    if (e.isControlDown()) {
+                        square.setPushPinned(!square.isPushPinned());
+                    } else {
+                        final Color wanted = e.isShiftDown() ? BoardSquare.MARK_GREEN : BoardSquare.MARK_RED;
+                        square.setMarkColor(wanted.equals(square.getMarkColor()) ? null : wanted);
+                    }
                 }
             }
             return true;
@@ -825,6 +841,13 @@ public class ChessUiEngine {
         p.add(btn);
         btn.addActionListener(e -> {
             this.confirmRestart();
+        });
+
+        btn = new JButton("Clear Colors");
+        btn.setToolTipText("Remove all square colors (push pins are kept)");
+        p.add(btn);
+        btn.addActionListener(e -> {
+            this.clearSquareMarks();
         });
 
         p.add(new PgnExportButton(undoStack));

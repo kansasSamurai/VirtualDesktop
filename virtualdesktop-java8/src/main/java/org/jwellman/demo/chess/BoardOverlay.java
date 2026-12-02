@@ -133,14 +133,48 @@ class BoardOverlay extends JComponent {
         }
 
         if (square.isPushPinned()) {
-            paintPushPin(g2, width);
+            paintPushPin(g2, width, height);
         }
     }
 
-    /** The user's own mark, in the upper right corner of the square. */
-    private void paintPushPin(Graphics2D g2, int width) {
-        final int x = width - PUSH_PIN_DIAMETER - PUSH_PIN_MARGIN;
-        final int y = PUSH_PIN_MARGIN;
+    /** Where the push pin sits in its square; change to experiment. */
+    private enum PinPosition { CENTER, UPPER_LEFT, UPPER_RIGHT, LOWER_LEFT, LOWER_RIGHT }
+
+    private static final PinPosition PUSH_PIN_POSITION = PinPosition.CENTER;
+
+    /** The user's own mark, placed in the square according to {@link #PUSH_PIN_POSITION}. */
+    private void paintPushPin(Graphics2D g2, int width, int height) {
+        final int far = PUSH_PIN_MARGIN;
+        final int right = width - PUSH_PIN_DIAMETER - PUSH_PIN_MARGIN;
+        final int bottom = height - PUSH_PIN_DIAMETER - PUSH_PIN_MARGIN;
+        final int centerX = (width - PUSH_PIN_DIAMETER) / 2;
+        final int centerY = (height - PUSH_PIN_DIAMETER) / 2;
+
+        final int x;
+        final int y;
+        switch (PUSH_PIN_POSITION) {
+            case UPPER_LEFT:
+                x = far;
+                y = far;
+                break;
+            case UPPER_RIGHT:
+                x = right;
+                y = far;
+                break;
+            case LOWER_LEFT:
+                x = far;
+                y = bottom;
+                break;
+            case LOWER_RIGHT:
+                x = right;
+                y = bottom;
+                break;
+            case CENTER:
+            default:
+                x = centerX;
+                y = centerY;
+                break;
+        }
 
         g2.setColor(PUSH_PIN);
         g2.fillOval(x, y, PUSH_PIN_DIAMETER, PUSH_PIN_DIAMETER);

@@ -19,6 +19,7 @@ public class BoardSquare extends JPanel {
     private boolean targeted = false;
     private boolean highlighted = false;
     private boolean pushPinned = false;
+    private Color markColor = null;
     private int rank;
     private int file;
 
@@ -35,7 +36,11 @@ public class BoardSquare extends JPanel {
     // Options (per square, so that each open board keeps its own settings)
     private boolean drawControlIndicators = true;
 
-    private static final Color HIGHLIGHT = new Color(59, 130, 246, 60);
+    /** User color marks (right click / shift+right click). */
+    static final Color MARK_RED = new Color(240, 128, 118);
+    static final Color MARK_GREEN = new Color(140, 205, 125);
+
+    private static final Color HIGHLIGHT =new Color(59, 130, 246, 60);
     private static final Stroke STROKE_TARGETTED = new BasicStroke(4.0f);
 
     public BoardSquare(ChessGame g, Color baseColor, int rank, int file) {
@@ -77,7 +82,19 @@ public class BoardSquare extends JPanel {
         return pushPinned;
     }
 
+    /** The user's color mark for this square, or null if none. Painted under the pieces. */
+    Color getMarkColor() {
+        return markColor;
+    }
+
     // --- Reactive Setters ---
+
+    void setMarkColor(Color markColor) {
+        if (this.markColor != markColor) {
+            this.markColor = markColor;
+            this.repaint();
+        }
+    }
 
     void setPushPinned(boolean pushPinned) {
         if (this.pushPinned != pushPinned) {
@@ -195,6 +212,12 @@ public class BoardSquare extends JPanel {
                     g2.fillRect(0, 0, getWidth(), getHeight());
                 }
 
+            }
+
+            // The user's own color mark goes last so the control fills cannot hide it
+            if (markColor != null) {
+                g2.setColor(markColor);
+                g2.fillRect(0, 0, getWidth(), getHeight());
             }
 
         } finally {

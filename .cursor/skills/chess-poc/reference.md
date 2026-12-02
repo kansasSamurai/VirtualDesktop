@@ -54,7 +54,7 @@ Non-flipped: white at the bottom, a-file on the left (standard). Flipped: 180° 
 | `ChessUiEngine.addPieceToBoard(ChessPiece, boolean)` | ChessUiEngine.java | Re-syncs a piece's view token (`viewTokens`) to its model position — used by drop, promotion, and undo/redo |
 | `ChessGame.submitMove(Point from, Point to)` | ChessGame.java | Applies a move to the model; returns `MoveAnalysis` |
 | `ChessUiEngine.recordMove` / `undoLastMove` | ChessUiEngine.java | `undoStack`/`redoStack` of `MoveEvent` |
-| `PieceFlightController` (inner class) | ChessUiEngine.java | Shared `MouseAdapter` for all `ChessPieceToken`s — see `mousePressed`/`mouseDragged`/`mouseReleased` |
+| `PieceFlightController` (inner class) | ChessUiEngine.java | Shared `MouseAdapter` for all `ChessPieceToken`s — see `mousePressed`/`mouseDragged`/`mouseReleased`. Only the left button drags; it also listens on every `BoardSquare` so that a right click (`handlePopupTrigger`) toggles that square's push pin (amber dot, cleared by Restart) |
 
 ## Per-instance state
 

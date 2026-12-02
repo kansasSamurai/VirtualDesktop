@@ -141,6 +141,7 @@ public class ChessUiEngine {
             for (int file = 0; file < 8; file++) {
                 Color bg = ((file + rank) % 2 == 0) ? darkSquare : lightSquare;
                 BoardSquare square = new BoardSquare(game, bg, rank, file);
+                square.addMouseListener(mouseController); // for right clicks on empty squares
                 boardSquareMatrix[file][rank] = square;
             }
         }
@@ -219,6 +220,12 @@ public class ChessUiEngine {
         viewTokens.clear();
         undoStack.clear();
         redoStack.clear();
+
+        for (BoardSquare[] fileOfSquares : boardSquareMatrix) {
+            for (BoardSquare square : fileOfSquares) {
+                square.setPushPinned(false);
+            }
+        }
 
         game.reset();
         placePieces();
@@ -334,9 +341,37 @@ public class ChessUiEngine {
             this.engine = e;
         }
 
+        /**
+         * A right click toggles the push pin of the square under the mouse. Platforms
+         * differ on whether the press or the release is the trigger, so both ask here.
+         * A popup menu, if one is wanted later, would be shown from here.
+         *
+         * @return true if the event was a popup trigger, whether or not it did anything
+         */
+        private boolean handlePopupTrigger(MouseEvent e) {
+            if (!e.isPopupTrigger()) {
+                return false;
+            }
+
+            // While dragging, events belong to the lifted piece and not to what is under the mouse
+            if (dragStartOffset == null) {
+                // Works from a piece or a square, whichever way round the board is
+                final Point at = SwingUtilities.convertPoint((Component) e.getSource(), e.getPoint(), boardBackground);
+                final Component under = boardBackground.getComponentAt(at);
+                if (under instanceof BoardSquare) {
+                    final BoardSquare square = (BoardSquare) under;
+                    square.setPushPinned(!square.isPushPinned());
+                }
+            }
+            return true;
+        }
+
         @Override
         public void mousePressed(MouseEvent e) {
-            
+            if (handlePopupTrigger(e) || e.getButton() != MouseEvent.BUTTON1) {
+                return; // only the left button drags
+            }
+
             // For now, enforce that only the pieces can be drag/dropped
             if (!(e.getSource() instanceof ChessPieceToken)) 
                 return;
@@ -423,7 +458,12 @@ public class ChessUiEngine {
 
         @Override
         public void mouseReleased(MouseEvent e) {
-            if (!(e.getSource() instanceof JComponent)) 
+            // Releasing another button must not drop a piece being dragged with the left one
+            if (handlePopupTrigger(e) || e.getButton() != MouseEvent.BUTTON1) {
+                return;
+            }
+
+            if (!(e.getSource() instanceof JComponent))
                 return;
 
             // A release only ends a drag that mousePressed started; it starts none for

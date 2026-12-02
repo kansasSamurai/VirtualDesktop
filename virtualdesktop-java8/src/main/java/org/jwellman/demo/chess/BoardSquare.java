@@ -18,6 +18,7 @@ public class BoardSquare extends JPanel {
     private Color baseColor;
     private boolean targeted = false;
     private boolean highlighted = false;
+    private boolean pushPinned = false;
     private int rank;
     private int file;
 
@@ -68,7 +69,22 @@ public class BoardSquare extends JPanel {
         return targeted;
     }
 
+    /**
+     * Whether the user has marked this square. Called a "push pin" so as not to be
+     * confused with a pinned piece. Drawn by {@link BoardOverlay}.
+     */
+    boolean isPushPinned() {
+        return pushPinned;
+    }
+
     // --- Reactive Setters ---
+
+    void setPushPinned(boolean pushPinned) {
+        if (this.pushPinned != pushPinned) {
+            this.pushPinned = pushPinned;
+            this.repaint();
+        }
+    }
 
     public void setTargeted(boolean targeted) {
         if (this.targeted != targeted) {

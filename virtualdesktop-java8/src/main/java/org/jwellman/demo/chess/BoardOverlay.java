@@ -36,6 +36,11 @@ class BoardOverlay extends JComponent {
     private static final int XRAY_DOT_DIAMETER = 14;
     private static final Stroke STROKE_XRAY_DOT = new BasicStroke(1.0f);
     private static final Stroke STROKE_TARGET_RING = new BasicStroke(4.0f);
+    private static final Color PUSH_PIN = new Color(255, 170, 0);
+    private static final Color PUSH_PIN_RIM = new Color(60, 40, 0);
+    private static final Stroke STROKE_PUSH_PIN_RIM = new BasicStroke(1.0f);
+    private static final int PUSH_PIN_DIAMETER = 12;
+    private static final int PUSH_PIN_MARGIN = 2; // small, to stay clear of the x-ray side dot
     private static final Stroke STROKE_XRAY_RIM = new BasicStroke(2.0f);
     private static final Font BADGE_FONT = new Font(Font.SANS_SERIF, Font.BOLD, 10);
     private static final int BADGE_DIAMETER = 14;
@@ -126,6 +131,23 @@ class BoardOverlay extends JComponent {
         if (SHOW_XRAY_COUNT_BADGES && options.showBlackXrayBadges()) {
             drawXrayBadge(g2, matrix.getBlackLatentCount(file, rank), right, top, Color.BLACK);
         }
+
+        if (square.isPushPinned()) {
+            paintPushPin(g2, width);
+        }
+    }
+
+    /** The user's own mark, in the upper right corner of the square. */
+    private void paintPushPin(Graphics2D g2, int width) {
+        final int x = width - PUSH_PIN_DIAMETER - PUSH_PIN_MARGIN;
+        final int y = PUSH_PIN_MARGIN;
+
+        g2.setColor(PUSH_PIN);
+        g2.fillOval(x, y, PUSH_PIN_DIAMETER, PUSH_PIN_DIAMETER);
+
+        g2.setColor(PUSH_PIN_RIM);
+        g2.setStroke(STROKE_PUSH_PIN_RIM);
+        g2.drawOval(x, y, PUSH_PIN_DIAMETER, PUSH_PIN_DIAMETER);
     }
 
     /** The same circle as a piece's rim, so it covers that rim when the square is occupied. */

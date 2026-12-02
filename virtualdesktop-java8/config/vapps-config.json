@@ -141,7 +141,7 @@
         {
           "class": "org.jwellman.virtualdesktop.vapps.SpecChess",
           "title": "Chess",
-          "icon": "games",
+          "icon": "diamond",
           "enabled": true,
           "desktopOnly": false
         },

@@ -31,6 +31,6 @@
     { "key": "power_off",   "provider": "FontAwesome",    "color": "desktop" },
     { "key": "settings",    "provider": "FontAwesome",    "color": "desktop" },
     { "key": "table",    "provider": "FontAwesome",    "color": "desktop" },
-    { "key": "games",    "provider": "GoogleMaterial", "color": "desktop" }
+    { "key": "diamond",  "provider": "FontAwesome",    "color": "desktop" }
   ]
 }

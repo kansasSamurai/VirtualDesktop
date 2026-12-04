@@ -13,6 +13,8 @@ public class Options {
         // Per-side options have no text: the settings grid supplies the row and column labels
         public final JCheckBox SHOW_WHITE_XRAY_BADGES = new JCheckBox();
         public final JCheckBox SHOW_BLACK_XRAY_BADGES = new JCheckBox();
+        public final JCheckBox SHOW_WHITE_PIN_SQUARES = new JCheckBox();
+        public final JCheckBox SHOW_BLACK_PIN_SQUARES = new JCheckBox();
         public final JCheckBox IGNORE_WHITE_KING = new JCheckBox();
         public final JCheckBox IGNORE_BLACK_KING = new JCheckBox();
         public final JCheckBox AUTO_MARK_KING_SQUARES = new JCheckBox("Auto-Mark King Squares");
@@ -29,6 +31,16 @@ public class Options {
         Chooser.SHOW_WHITE_XRAY_BADGES.setSelected(true);
         Chooser.SHOW_BLACK_XRAY_BADGES.setSelected(true);
         Chooser.AUTO_MARK_KING_SQUARES.setSelected(true);
+        Chooser.SHOW_WHITE_PIN_SQUARES.setSelected(true);
+        Chooser.SHOW_BLACK_PIN_SQUARES.setSelected(true);
+    }
+
+    public boolean showWhitePinSquares() {
+        return Chooser.SHOW_WHITE_PIN_SQUARES.isSelected();
+    }
+
+    public boolean showBlackPinSquares() {
+        return Chooser.SHOW_BLACK_PIN_SQUARES.isSelected();
     }
 
     /** Whether the squares around a king are colored by availability (only for a king being ignored). */

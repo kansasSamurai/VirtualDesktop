@@ -6,6 +6,7 @@ import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.Stroke;
@@ -15,7 +16,7 @@ import javax.swing.SwingUtilities;
 
 /**
  * A transparent sheet over the whole board that draws every marker above the
- * pieces: move targets, control badges and x-ray markers. Fills that color a whole
+ * pieces: pin line outlines, move targets, control badges and x-ray markers. Fills that color a whole
  * square belong underneath the pieces, in {@link BoardSquare}.
  *
  * <p>Marker positions are taken from the squares themselves, so board orientation
@@ -45,6 +46,10 @@ class BoardOverlay extends JComponent {
     private static final Font BADGE_FONT = new Font(Font.SANS_SERIF, Font.BOLD, 10);
     private static final int BADGE_DIAMETER = 14;
     private static final int BADGE_MARGIN = 4; // inset from the square's edges
+    private static final Color PIN_LINE_EMPTY = new Color(190, 140, 50, 170);
+    private static final Color PIN_LINE_OCCUPIED = new Color(255, 0, 0);
+    private static final Stroke STROKE_PIN_LINE = new BasicStroke(3.0f);
+    private static final int PIN_LINE_INSET = 7; // from the square's edges
 
     private final ChessGame game;
     private final BoardSquare[][] squares;
@@ -97,7 +102,10 @@ class BoardOverlay extends JComponent {
         final int top = BADGE_MARGIN;
         final int bottom = height - BADGE_DIAMETER - BADGE_MARGIN;
 
-        // Drawn first so that targets and badges stay on top of it
+        // Drawn first so that every other marker stays on top of it
+        paintPinLine(g2, matrix, file, rank, width, height);
+
+        // Drawn before the targets and badges so that they stay on top of it
         final boolean whiteXray = options.showWhiteXrayBadges() && matrix.getWhiteLatentCount(file, rank) > 0;
         final boolean blackXray = options.showBlackXrayBadges() && matrix.getBlackLatentCount(file, rank) > 0;
         if (whiteXray || blackXray) {
@@ -135,6 +143,28 @@ class BoardOverlay extends JComponent {
         if (square.isPushPinned()) {
             paintPushPin(g2, width, height);
         }
+    }
+
+    /**
+     * A square outline inside a square flagged as a pin line: bright when a piece
+     * of the flagged side stands there, muted otherwise. When the square is flagged
+     * for both sides, the bright color wins.
+     */
+    private void paintPinLine(Graphics2D g2, SquareControlMatrix matrix, int file, int rank,
+            int width, int height) {
+        final boolean white = options.showWhitePinSquares() && matrix.isPinLine(file, rank, true);
+        final boolean black = options.showBlackPinSquares() && matrix.isPinLine(file, rank, false);
+        if (!white && !black) {
+            return;
+        }
+
+        final ChessPiece occupant = game.getPieceAt(new Point(file, rank));
+        final boolean occupied = occupant != null && (occupant.isWhite() ? white : black);
+
+        g2.setColor(occupied ? PIN_LINE_OCCUPIED : PIN_LINE_EMPTY);
+        g2.setStroke(STROKE_PIN_LINE);
+        g2.drawRect(PIN_LINE_INSET, PIN_LINE_INSET,
+                width - (PIN_LINE_INSET * 2), height - (PIN_LINE_INSET * 2));
     }
 
     /** Where the push pin sits in its square; change to experiment. */

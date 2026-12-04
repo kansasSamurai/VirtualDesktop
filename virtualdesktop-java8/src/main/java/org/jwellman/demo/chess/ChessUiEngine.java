@@ -896,6 +896,8 @@ public class ChessUiEngine {
                 options.Chooser.SHOW_WHITE_XRAY_BADGES, options.Chooser.SHOW_BLACK_XRAY_BADGES);
         addSideSettingsRow(p, 7, "Ignore King",
                 options.Chooser.IGNORE_WHITE_KING, options.Chooser.IGNORE_BLACK_KING);
+        addSideSettingsRow(p, 8, "Pin Squares",
+                options.Chooser.SHOW_WHITE_PIN_SQUARES, options.Chooser.SHOW_BLACK_PIN_SQUARES);
 
         return p;
     }
@@ -956,6 +958,14 @@ public class ChessUiEngine {
         });
 
         this.options.Chooser.SHOW_BLACK_XRAY_BADGES.addActionListener(e -> {
+            chessBoard.repaint();
+        });
+
+        this.options.Chooser.SHOW_WHITE_PIN_SQUARES.addActionListener(e -> {
+            chessBoard.repaint();
+        });
+
+        this.options.Chooser.SHOW_BLACK_PIN_SQUARES.addActionListener(e -> {
             chessBoard.repaint();
         });
 

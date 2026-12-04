@@ -14,7 +14,19 @@ public final class SquareControlMatrix {
     private final int[][] whiteLatentCount = new int[8][8];
     private final int[][] blackLatentCount = new int[8][8];
 
+    // Squares where a piece of that side could be pinned to its king (see PinLineAnalyzer)
+    private final boolean[][] whitePinLine = new boolean[8][8];
+    private final boolean[][] blackPinLine = new boolean[8][8];
+
     // --- Package-Private Mutation Gate (Only the builder/engine writes here) ---
+    void markPinLine(int file, int rank, boolean isWhite) {
+        if (isWhite) {
+            whitePinLine[file][rank] = true;
+        } else {
+            blackPinLine[file][rank] = true;
+        }
+    }
+
     void incrementLatent(int file, int rank, boolean isWhite) {
         if (isWhite) {
             whiteLatentCount[file][rank]++;
@@ -46,6 +58,10 @@ public final class SquareControlMatrix {
 
     public int getBlackLatentCount(int file, int rank) {
         return blackLatentCount[file][rank];
+    }
+
+    public boolean isPinLine(int file, int rank, boolean isWhite) {
+        return isWhite ? whitePinLine[file][rank] : blackPinLine[file][rank];
     }
 
     public boolean isContested(int file, int rank) {

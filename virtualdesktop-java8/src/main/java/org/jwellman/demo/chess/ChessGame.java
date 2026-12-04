@@ -379,6 +379,9 @@ public class ChessGame {
             xray.analyze(cursorPiece);
         }
 
+        final PinLineAnalyzer pinLines = new PinLineAnalyzer(this, currentControlMatrix);
+        pinLines.analyze(true);
+        pinLines.analyze(false);
     }
 
     /**

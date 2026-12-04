@@ -3,17 +3,20 @@
 ## 1. Objective & Scope
 
 * **Goal:** Inventory explicitly registered AI-enabled projects, evaluate each project's AI vendor setup and compliance with evolving personal engineering standards, and provide a preview/remediation workflow inside the Swing desktop application. This reduces manual overhead when AI tooling and personal conventions evolve across multiple repositories.
+
 * **In Scope:**
-* Explicit configuration/registration of AI project folders (with optional discovery hints for unregistered repos containing AI artifacts and per-project archetype tags).
-* Read-only project scanning for AI instruction files, skills/rules/config folders, and personal standard markers/artifacts, plus basic metadata (e.g., line/size counts, timestamps) and multi-file precedence/conflict flags.
-* Versioned personal standard profiles (policy definitions) with explicit per-project waivers/overrides.
-* A dark-mode Swing UI using semantic status color indicators, a `SmartGrid` (list mode) project list on the left, and a right-hand posture panel with summary cards (Supported AI Vendors, Per-Vendor Setup Health, Personal Standards Compliance).
-* Drill-down into a vendor's health details in the posture panel using a breadcrumb bar and `CardLayout`, plus dry-run diff/remediation previews before applying edits.
+
+  * Explicit configuration/registration of AI project folders (with optional discovery hints for unregistered repos containing AI artifacts and per-project archetype tags).
+  * Read-only project scanning for AI instruction files, skills/rules/config folders, and personal standard markers/artifacts, plus basic metadata (e.g., line/size counts, timestamps) and multi-file precedence/conflict flags.
+  * Versioned personal standard profiles (policy definitions) with explicit per-project waivers/overrides.
+  * A dark-mode Swing UI using semantic status color indicators, a `SmartGrid` (list mode) project list on the left, and a right-hand posture panel with summary cards (Supported AI Vendors, Per-Vendor Setup Health, Personal Standards Compliance).
+  * Drill-down into a vendor's health details in the posture panel using a breadcrumb bar and `CardLayout`, plus dry-run diff/remediation previews before applying edits.
 
 * **Non-Goals (Do NOT Build):**
-* Automatic or blind bulk file overwrites across projects without explicit user selection and dry-run/diff preview.
-* Crawling arbitrary unconfigured directories as mandatory scans or treating non-AI third-party clones as in-scope by default.
-* Automated direct code generation from Figma/Claude Design into Swing layout code.
+
+  * Automatic or blind bulk file overwrites across projects without explicit user selection and dry-run/diff preview.
+  * Crawling arbitrary unconfigured directories as mandatory scans or treating non-AI third-party clones as in-scope by default.
+  * Automated direct code generation from Figma/Claude Design into Swing layout code.
 
 ## 2. System Touchpoints (Where It Plugs In)
 
@@ -38,9 +41,9 @@
 5. User inspects drift/remediation actions and reviews a dry-run diff/preview before applying selected changes or recording a waiver.
 
 * **Edge Cases & Failure Modes:**
-* *Empty / Corrupt State:* TBD (exact fallback behavior for empty project lists, unreadable/malformed config or policy files, and missing paths TBD)
-* *Invalid Input / Limits:* TBD (exact thresholds for oversized context files, invalid globs/frontmatter, broken file references, and error surfacing TBD)
-* *Lifecycle (Open / Minimize / Dispose):* TBD (exact behavior on tool open, minimize, close/dispose, and reload TBD)
+  * *Empty / Corrupt State:* TBD (exact fallback behavior for empty project lists, unreadable/malformed config or policy files, and missing paths TBD)
+  * *Invalid Input / Limits:* TBD (exact thresholds for oversized context files, invalid globs/frontmatter, broken file references, and error surfacing TBD)
+  * *Lifecycle (Open / Minimize / Dispose):* TBD (exact behavior on tool open, minimize, close/dispose, and reload TBD)
 
 ## 5. Acceptance Criteria (Testable Proof)
 

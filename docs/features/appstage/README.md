@@ -15,6 +15,7 @@ small services for overlays. Tools talk to the **services**, not to `JLayeredPan
 
 To start a new stage-backed tool with an AI assistant, use the
 [new tool shell prompt](../../prompts/new-tool-shell.md).
+For feature specs, paste in the [component notes boilerplate](../../prompts/spec-component-notes.md).
 
 ## Layers
 

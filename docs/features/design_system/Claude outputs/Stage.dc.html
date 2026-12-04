@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Theme Editor — Soft Stage</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Manrope,system-ui,"Segoe UI",sans-serif;color:#22232B;background:#ECEEF3}
+a{color:#4A4AC4}a:hover{color:#3434A0}
+button{font:inherit;color:inherit}
+input{font:inherit;color:inherit}
+input::placeholder{color:#686B78}
+</style>
+</helmet>
+<div style="min-height: 900px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; padding: 14px 16px 16px; background-color: #ECEEF3; background-image: linear-gradient(#E3E6ED 1px, transparent 1px), linear-gradient(90deg, #E3E6ED 1px, transparent 1px); background-size: 24px 24px; font-family: Manrope, system-ui, sans-serif; color: #22232B">
+
+<!-- Floating command bar -->
+<header style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px; min-height: 48px; padding: 6px 8px 6px 16px; background: rgba(255,255,255,.88); border: 1px solid #FFFFFF; border-radius: 16px; box-shadow: 0 1px 2px rgba(30,32,60,.06), 0 8px 24px rgba(30,32,60,.06); box-sizing: border-box">
+  <h1 style="margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -0.01em">Theme Editor</h1>
+  <button style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border: 0; border-radius: 10px; background: #F2F3F7; cursor: pointer">
+    <span style="display: flex" aria-hidden="true"><span style="width: 12px; height: 12px; border-radius: 6px; background: #F0F0F0; box-shadow: 0 0 0 1.5px #FFFFFF"></span><span style="width: 12px; height: 12px; border-radius: 6px; background: #191970; margin-left: -4px; box-shadow: 0 0 0 1.5px #FFFFFF"></span><span style="width: 12px; height: 12px; border-radius: 6px; background: #ADD8E6; margin-left: -4px; box-shadow: 0 0 0 1.5px #FFFFFF"></span></span>
+    <span style="font-size: 13px; font-weight: 600">MyCustomTheme</span>
+    <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; color: #686B78">.json</span>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#686B78" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+  </button>
+  <div style="flex: 1; display: flex; justify-content: center; min-width: 240px">
+    <label style="width: 100%; max-width: 440px; display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 10px; background: #F2F3F7">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#686B78" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      <input type="text" aria-label="Jump to token or color" placeholder="Jump to a token or color" style="flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font-size: 13px">
+      <span style="font-size: 11px; font-weight: 600; color: #686B78; padding: 2px 6px; border-radius: 5px; background: #FFFFFF">Ctrl K</span>
+    </label>
+  </div>
+  <button style="height: 34px; padding: 0 14px; border: 0; border-radius: 10px; background: transparent; font-size: 13px; font-weight: 600; color: #4A4D5A; cursor: pointer">Revert</button>
+  <button style="height: 34px; padding: 0 16px; border: 0; border-radius: 10px; background: #4A4AC4; color: #FFFFFF; font-size: 13px; font-weight: 600; cursor: pointer">Save theme</button>
+</header>
+
+<main style="flex: 1; display: flex; flex-wrap: wrap; gap: 14px; align-items: stretch">
+
+  <!-- Stage (preview) -->
+  <section style="flex: 1.35 1 480px; min-width: 0; height: 808px; display: flex; flex-direction: column; background: #FFFFFF; border-radius: 20px; box-shadow: 0 1px 2px rgba(30,32,60,.06), 0 12px 32px rgba(30,32,60,.08); overflow: hidden">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 16px 18px 12px">
+      <div style="display: flex; gap: 4px" role="tablist" aria-label="Preview">
+        <button role="tab" aria-selected="false" style="height: 32px; padding: 0 14px; border: 0; border-radius: 16px; background: transparent; color: #4A4D5A; font-size: 13px; font-weight: 600">General</button>
+        <button role="tab" aria-selected="true" style="height: 32px; padding: 0 14px; border: 0; border-radius: 16px; background: #22232B; color: #FFFFFF; font-size: 13px; font-weight: 600">Chess board</button>
+        <button role="tab" aria-selected="false" style="height: 32px; padding: 0 14px; border: 0; border-radius: 16px; background: transparent; color: #4A4D5A; font-size: 13px; font-weight: 600">Controls</button>
+      </div>
+      <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #4A4D5A">
+        <span>Compare</span>
+        <button aria-label="Toggle before and after" style="width: 34px; height: 20px; border: 0; border-radius: 10px; background: #D9DBE3; position: relative; padding: 0"><span style="position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 8px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,.2)"></span></button>
+      </div>
+    </div>
+    <div style="flex: 1; margin: 0 14px 14px; border-radius: 14px; background: #F0F0F0; display: flex; align-items: center; justify-content: center; padding: 24px; overflow: hidden">
+      <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; justify-content: center">
+        <div style="padding: 12px; background: #FFFFFF; border: 1px solid #D1D1D1; border-radius: 10px; box-shadow: 0 10px 30px rgba(20,20,40,.10)">
+          <div style="display: grid; grid-template-columns: repeat(8, 40px); grid-template-rows: repeat(8, 40px); border-radius: 4px; overflow: hidden" role="img" aria-label="Chess board preview using chess tokens">
+            <sc-for list="{{squares}}" as="s" hint-placeholder-count="64">
+              <span style="display: grid; place-items: center; background: #{{s.bg}}"><span style="width: {{s.dot}}px; height: {{s.dot}}px; border-radius: 50%; background: rgba(25,25,112,.45)"></span></span>
+            </sc-for>
+          </div>
+        </div>
+        <div style="width: 180px; display: flex; flex-direction: column; gap: 8px; padding: 14px; background: #FFFFFF; border: 1px solid #D1D1D1; border-radius: 10px; color: #333333; font-size: 12px">
+          <span style="font-weight: 700; font-size: 13px">Moves</span>
+          <div style="display: grid; grid-template-columns: 22px minmax(0, 1fr) minmax(0, 1fr); gap: 4px 6px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11.5px">
+            <span style="color: #888888">1.</span><span>e4</span><span>e5</span>
+            <span style="color: #888888">2.</span><span>Nf3</span><span>Nc6</span>
+            <span style="color: #888888">3.</span><span style="padding: 0 4px; margin: 0 -4px; border-radius: 3px; background: #ADD8E6; color: #191970">Bb5</span><span></span>
+          </div>
+          <span style="margin-top: 6px; padding: 4px 8px; border-radius: 6px; background: #191970; color: #FFFFFF; text-align: center; font-weight: 600">White to move</span>
+        </div>
+      </div>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; padding: 0 18px 16px; font-size: 12px; color: #4A4D5A">
+      <span>Tool tokens:</span>
+      <span style="font-family: 'JetBrains Mono', ui-monospace, monospace">chess.board.lightSquare</span>
+      <span aria-hidden="true">·</span>
+      <span style="font-family: 'JetBrains Mono', ui-monospace, monospace">chess.board.darkSquare</span>
+    </div>
+  </section>
+
+  <!-- Mappings -->
+  <section style="flex: 1 1 400px; min-width: 0; height: 808px; display: flex; flex-direction: column; background: #FFFFFF; border-radius: 20px; box-shadow: 0 1px 2px rgba(30,32,60,.06), 0 12px 32px rgba(30,32,60,.08); overflow: hidden">
+    <div style="display: flex; align-items: baseline; justify-content: space-between; padding: 18px 18px 10px">
+      <h2 style="margin: 0; font-size: 15px; font-weight: 700">Mappings</h2>
+      <span style="font-size: 12px; color: #686B78">19 tokens</span>
+    </div>
+    <div style="margin: 0 14px 10px; display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #FDECEE; color: #8E1022; font-size: 12px">
+      <span style="width: 18px; height: 18px; flex: none; border-radius: 5px; background: #FF0000" aria-hidden="true"></span>
+      <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700">1 unresolved alias · drawing HARD_RED</span><span><span style="font-family: 'JetBrains Mono', ui-monospace, monospace">status.error</span> → <span style="font-family: 'JetBrains Mono', ui-monospace, monospace">$fireEngineRed</span> is not in GlobalPalette.json</span></span>
+    </div>
+    <div style="flex: 1; overflow: auto; padding: 0 14px 14px; display: flex; flex-direction: column; gap: 10px">
+      <sc-for list="{{groups}}" as="g" hint-placeholder-count="6">
+        <div style="border-radius: 14px; background: #F6F7FA; padding: 6px">
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 4px; font-size: 12px; font-weight: 700; color: #4A4D5A">{{g.name}}<span style="font-weight: 500; color: #686B78">{{g.note}}</span></div>
+          <sc-for list="{{g.tokens}}" as="t" hint-placeholder-count="4">
+            <div style="display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 8px; border-radius: 10px; {{t.rowStyle}}">
+              <span style="width: 24px; height: 24px; flex: none; border-radius: 7px; background: #{{t.hex}}; box-shadow: inset 0 0 0 1px rgba(30,32,60,.12)" aria-hidden="true"></span>
+              <span style="flex: 1; min-width: 0; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{t.key}}</span>
+              <button style="height: 26px; padding: 0 10px; border: 0; border-radius: 13px; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; {{t.chipStyle}}">{{t.value}}</button>
+            </div>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <!-- Palette -->
+  <section style="flex: 0.75 1 300px; min-width: 0; height: 808px; display: flex; flex-direction: column; background: #FFFFFF; border-radius: 20px; box-shadow: 0 1px 2px rgba(30,32,60,.06), 0 12px 32px rgba(30,32,60,.08); overflow: hidden">
+    <div style="display: flex; align-items: baseline; justify-content: space-between; padding: 18px 18px 10px">
+      <h2 style="margin: 0; font-size: 15px; font-weight: 700">Palette</h2>
+      <span style="font-size: 12px; color: #686B78">Shipped · read-only</span>
+    </div>
+    <div style="flex: 1; overflow: auto; padding: 4px 18px 18px">
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 16px 10px">
+        <sc-for list="{{palette}}" as="p" hint-placeholder-count="15">
+          <button style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px 0; border: 0; background: transparent; cursor: grab">
+            <span style="width: 44px; height: 44px; border-radius: 22px; background: #{{p.hex}}; box-shadow: inset 0 0 0 1px rgba(30,32,60,.12); {{p.ring}}" aria-hidden="true"></span>
+            <span style="font-size: 11.5px; font-weight: 600; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.name}}</span>
+          </button>
+        </sc-for>
+      </div>
+      <div style="margin-top: 20px; padding: 14px; border-radius: 14px; background: #F6F7FA; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <span style="width: 44px; height: 44px; border-radius: 12px; background: #DC143C" aria-hidden="true"></span>
+          <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 700">crimson</span><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11.5px; color: #4A4D5A">#DC143C · not used</span></span>
+        </div>
+        <button style="height: 34px; border: 0; border-radius: 10px; background: #4A4AC4; color: #FFFFFF; font-size: 12.5px; font-weight: 600; cursor: pointer">Assign to status.error</button>
+        <span style="font-size: 11.5px; color: #4A4D5A">Closest match to the missing <span style="font-family: 'JetBrains Mono', ui-monospace, monospace">$fireEngineRed</span>.</span>
+      </div>
+    </div>
+  </section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const P = {white:'FFFFFF',silver:'F0F0F0',whisper:'E8E8E8',concrete:'D1D1D1',asphalt:'888888',slate:'333333',black:'000000',sky:'ADD8E6',steel:'4682B4',midnightBlue:'191970',emerald:'2E8B57',forest:'228B22',crimson:'DC143C',flameRed:'E25822',gold:'FFD700'};
+    const G = [
+      ['Surfaces','',[['surface.canvas','silver'],['surface.panel','white'],['surface.elevated','white'],['surface.sunken','whisper']]],
+      ['Text','',[['text.primary','slate'],['text.secondary','asphalt'],['text.disabled','concrete'],['text.inverse','white']]],
+      ['Borders','',[['border.subtle','whisper'],['border.strong','concrete']]],
+      ['Accents','',[['accent.primary','midnightBlue'],['selection.background','sky'],['selection.text','midnightBlue']]],
+      ['Status','',[['status.info','steel'],['status.success','emerald'],['status.warning','#E8A317'],['status.error','fireEngineRed']]],
+      ['Chess','tool tokens',[['chess.board.lightSquare','#EAD9BC'],['chess.board.darkSquare','steel']]]
+    ];
+    const groups = G.map(([name, note, rows]) => ({
+      name, note,
+      tokens: rows.map(([key, a]) => {
+        const lit = a.charAt(0) === '#';
+        const broken = !lit && !P[a];
+        const hex = lit ? a.slice(1) : (broken ? 'FF0000' : P[a]);
+        const focus = key === 'chess.board.darkSquare';
+        return {
+          key, hex,
+          value: lit ? a : '$' + a,
+          chipStyle: broken ? 'background: #FDECEE; color: #A3112A; box-shadow: inset 0 0 0 1.5px #E0384F' : (lit ? 'background: #FFFFFF; color: #22232B; box-shadow: inset 0 0 0 1px #D9DBE3; font-family: \'JetBrains Mono\', ui-monospace, monospace; font-weight: 500' : 'background: #E9E9FA; color: #3434A0'),
+          rowStyle: focus ? 'background: #FFFFFF; box-shadow: 0 0 0 2px #4A4AC4, 0 4px 12px rgba(74,74,196,.15)' : (broken ? 'background: #FFFFFF' : '')
+        };
+      })
+    }));
+    const light = 'EAD9BC', dark = '4682B4', sel = 'ADD8E6';
+    const squares = [];
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const isLight = (r + c) % 2 === 0;
+        const hl = (r === 7 && c === 5) || (r === 3 && c === 1);
+        const target = (r === 2 && c === 2) || (r === 1 && c === 3) || (r === 4 && c === 0) || (r === 2 && c === 0);
+        squares.push({ bg: hl ? sel : (isLight ? light : dark), dot: target ? 12 : 0 });
+      }
+    }
+    const palette = Object.keys(P).map((name) => ({
+      name, hex: P[name],
+      ring: name === 'crimson' ? 'box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 5px #4A4AC4' : ''
+    }));
+    return { groups, squares, palette };
+  }
+}
+</script>
+</body>
+</html>

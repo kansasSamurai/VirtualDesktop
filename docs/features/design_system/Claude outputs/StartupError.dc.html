@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Startup validation dialog</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,"Segoe UI",sans-serif;color:#1A1D23}
+a{color:#2F5BEA}a:hover{color:#1F44C2}
+button{font:inherit;color:inherit}
+</style>
+</helmet>
+<div style="width: 720px; height: 520px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: #E6E8EC; font-family: Inter, system-ui, sans-serif; color: #1A1D23">
+  <div role="dialog" aria-labelledby="dlg-title" style="width: 560px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px; padding: 24px; background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 14px; box-shadow: 0 24px 60px rgba(16,24,40,.18), 0 2px 8px rgba(16,24,40,.06)">
+    <div style="display: flex; gap: 14px; align-items: flex-start">
+      <div style="width: 40px; height: 40px; flex: none; border-radius: 10px; background: #FDECEC; display: grid; place-items: center" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C2121B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><path d="M12 9v4M12 17h.01"></path></svg>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <h1 id="dlg-title" style="margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.01em">Some colors couldn't be resolved</h1>
+        <p style="margin: 0; font-size: 13.5px; line-height: 1.5; color: #4B5260; text-wrap: pretty">2 references in this theme point to aliases that aren't in the global palette. You can continue with the missing colors drawn in HARD_RED, or exit and fix the file.</p>
+      </div>
+    </div>
+
+    <div style="border: 1px solid #E4E7EC; border-radius: 10px; overflow: hidden">
+      <div style="display: flex; align-items: center; justify-content: space-between; height: 36px; padding: 0 8px 0 12px; background: #F8F9FB; border-bottom: 1px solid #E4E7EC">
+        <span style="font-size: 12px; font-weight: 600; color: #4B5260">Details</span>
+        <button style="display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; border: 1px solid #E4E7EC; border-radius: 6px; background: #FFFFFF; font-size: 12px; font-weight: 500; cursor: pointer">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          Copy
+        </button>
+      </div>
+      <pre style="margin: 0; padding: 12px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; line-height: 1.7; color: #1A1D23; white-space: pre-wrap">config   MyCustomTheme.json
+palette  GlobalPalette.json
+
+status.error            → $fireEngineRed   not found
+chess.board.darkSquare  → $sapphireGreen   not found</pre>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; background: #F8F9FB">
+      <span style="width: 32px; height: 32px; border-radius: 8px; background: #FF0000; box-shadow: inset 0 0 0 1px rgba(0,0,0,.1)" aria-hidden="true"></span>
+      <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 600">HARD_RED fallback</span><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11.5px; color: #4B5260">#FF0000 · used for every unresolved reference</span></span>
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; gap: 8px">
+      <button style="height: 36px; padding: 0 14px; border: 1px solid #E4E7EC; border-radius: 8px; background: #FFFFFF; font-size: 13px; font-weight: 500; cursor: pointer">Exit application</button>
+      <button style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: #2F5BEA; color: #FFFFFF; font-size: 13px; font-weight: 500; cursor: pointer">Continue with HARD_RED</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":720,"height":520}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

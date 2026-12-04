@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Theme Editor — Quiet Studio</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#1A1D23;background:#F3F4F6}
+a{color:#2F5BEA}a:hover{color:#1F44C2}
+button{font:inherit;color:inherit}
+input{font:inherit;color:inherit}
+input::placeholder{color:#6B7280}
+</style>
+</helmet>
+<div style="min-height: 900px; display: flex; flex-direction: column; background: #F3F4F6; font-family: Inter, system-ui, sans-serif; color: #1A1D23">
+
+<!-- Top bar -->
+<header style="height: 56px; flex: none; display: flex; align-items: center; gap: 16px; padding: 0 16px; background: #FFFFFF; border-bottom: 1px solid #E4E7EC; flex-wrap: wrap">
+  <div style="display: flex; align-items: center; gap: 10px">
+    <div style="width: 28px; height: 28px; border-radius: 8px; background: #2F5BEA; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; padding: 6px; box-sizing: border-box" aria-hidden="true">
+      <span style="background: #FFFFFF; border-radius: 2px"></span>
+      <span style="background: #FFFFFF; opacity: .7; border-radius: 2px"></span>
+      <span style="background: #FFFFFF; opacity: .45; border-radius: 2px"></span>
+      <span style="background: #FFFFFF; opacity: .25; border-radius: 2px"></span>
+    </div>
+    <h1 style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em">Theme Editor</h1>
+  </div>
+  <span style="color: #C3C8D1" aria-hidden="true">/</span>
+  <button style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border: 1px solid #E4E7EC; border-radius: 8px; background: #FFFFFF; cursor: pointer">
+    <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px">MyCustomTheme.json</span>
+    <span style="width: 6px; height: 6px; border-radius: 3px; background: #D97706" aria-hidden="true"></span>
+    <span style="font-size: 12px; color: #5B6270">Unsaved</span>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5B6270" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+  </button>
+  <div style="flex: 1"></div>
+  <div style="display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 14px; background: #EAF6EF; color: #1F6B45; font-size: 12px; font-weight: 500">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+    17 of 17 references resolve
+  </div>
+  <div style="display: flex; gap: 8px">
+    <button style="height: 32px; padding: 0 12px; border: 1px solid #E4E7EC; border-radius: 8px; background: #FFFFFF; font-size: 13px; font-weight: 500; cursor: pointer">Revert</button>
+    <button style="display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: #2F5BEA; color: #FFFFFF; font-size: 13px; font-weight: 500; cursor: pointer">Save <span style="font-size: 11px; padding: 1px 5px; border-radius: 4px; background: rgba(255,255,255,.18)">Ctrl S</span></button>
+  </div>
+</header>
+
+<!-- Columns -->
+<main style="flex: 1; display: flex; flex-wrap: wrap; gap: 12px; padding: 12px; align-items: stretch">
+
+  <!-- Preview -->
+  <section style="flex: 1 1 420px; min-width: 0; height: 796px; display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 12px; overflow: hidden">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px 12px">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <h2 style="margin: 0; font-size: 13px; font-weight: 600">Live preview</h2>
+        <span style="font-size: 12px; color: #5B6270">Rendered with current mappings</span>
+      </div>
+      <div style="display: flex; padding: 3px; gap: 2px; background: #F1F3F6; border-radius: 8px" role="tablist" aria-label="Preview">
+        <button role="tab" aria-selected="true" style="height: 26px; padding: 0 10px; border: 0; border-radius: 6px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(16,24,40,.08); font-size: 12px; font-weight: 500">General</button>
+        <button role="tab" aria-selected="false" style="height: 26px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: #5B6270; font-size: 12px; font-weight: 500">Chess board</button>
+        <button role="tab" aria-selected="false" style="height: 26px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: #5B6270; font-size: 12px; font-weight: 500">Controls</button>
+      </div>
+    </div>
+    <div style="flex: 1; margin: 0 12px 12px; border-radius: 10px; background: #F0F0F0; background-image: radial-gradient(#E2E2E2 1px, transparent 1px); background-size: 16px 16px; display: flex; align-items: flex-start; justify-content: center; padding: 28px 20px; overflow: hidden">
+      <!-- Sample window themed by tokens -->
+      <div style="width: 100%; max-width: 380px; background: #FFFFFF; border: 1px solid #D1D1D1; border-radius: 10px; box-shadow: 0 12px 32px rgba(16,24,40,.12), 0 2px 6px rgba(16,24,40,.06); overflow: hidden; color: #333333">
+        <div style="height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: #E8E8E8; border-bottom: 1px solid #D1D1D1">
+          <div style="display: flex; gap: 6px" aria-hidden="true"><span style="width: 10px; height: 10px; border-radius: 5px; background: #D1D1D1"></span><span style="width: 10px; height: 10px; border-radius: 5px; background: #D1D1D1"></span><span style="width: 10px; height: 10px; border-radius: 5px; background: #D1D1D1"></span></div>
+          <span style="flex: 1; text-align: center; font-size: 12px; font-weight: 500">Sample Tool</span>
+        </div>
+        <div style="display: flex; gap: 14px; padding: 6px 12px; font-size: 12px; border-bottom: 1px solid #E8E8E8"><span>File</span><span>Edit</span><span>View</span></div>
+        <div style="display: flex; gap: 4px; padding: 6px 8px; border-bottom: 1px solid #E8E8E8" aria-hidden="true">
+          <span style="width: 26px; height: 26px; display: grid; place-items: center; border-radius: 6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#333333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><path d="M17 21v-8H7v8M7 3v5h8"></path></svg></span>
+          <span style="width: 26px; height: 26px; display: grid; place-items: center; border-radius: 6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#333333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"></path><path d="M4 9h11a5 5 0 0 1 0 10h-4"></path></svg></span>
+          <span style="width: 26px; height: 26px; display: grid; place-items: center; border-radius: 6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#D1D1D1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"></path><path d="M20 9H9a5 5 0 0 0 0 10h4"></path></svg></span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 12px; padding: 16px">
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 500">Project name
+            <input type="text" placeholder="Untitled Project" style="height: 32px; padding: 0 10px; border: 1px solid #D1D1D1; border-radius: 6px; background: #E8E8E8; color: #333333; font-size: 13px; box-sizing: border-box">
+          </label>
+          <span style="font-size: 12px; color: #888888">Used as the default export file name.</span>
+          <label style="display: flex; align-items: center; gap: 8px; font-size: 13px">
+            <span style="width: 16px; height: 16px; border-radius: 4px; background: #191970; display: grid; place-items: center" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span>
+            Enable feature
+          </label>
+          <div style="border: 1px solid #E8E8E8; border-radius: 6px; overflow: hidden; font-size: 13px">
+            <div style="padding: 7px 10px">Overview</div>
+            <div style="padding: 7px 10px; background: #ADD8E6; color: #191970; font-weight: 500">Selected item</div>
+            <div style="padding: 7px 10px; color: #D1D1D1">Disabled item</div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; font-weight: 600">
+            <span style="padding: 3px 8px; border-radius: 10px; background: #4682B4; color: #FFFFFF">Info</span>
+            <span style="padding: 3px 8px; border-radius: 10px; background: #2E8B57; color: #FFFFFF">Success</span>
+            <span style="padding: 3px 8px; border-radius: 10px; background: #E8A317; color: #333333">Warning</span>
+            <span style="padding: 3px 8px; border-radius: 10px; background: #DC143C; color: #FFFFFF">Error</span>
+          </div>
+          <div style="display: flex; justify-content: flex-end; gap: 8px; padding-top: 4px">
+            <button style="height: 32px; padding: 0 14px; border: 1px solid #D1D1D1; border-radius: 6px; background: #FFFFFF; color: #333333; font-size: 13px">Cancel</button>
+            <button style="height: 32px; padding: 0 14px; border: 0; border-radius: 6px; background: #191970; color: #FFFFFF; font-size: 13px; font-weight: 500">Primary action</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mappings -->
+  <section style="flex: 1.15 1 440px; min-width: 0; height: 796px; display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 12px; overflow: hidden">
+    <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 12px; border-bottom: 1px solid #EEF0F3">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+        <h2 style="margin: 0; font-size: 13px; font-weight: 600">Theme mappings</h2>
+        <span style="font-size: 12px; color: #5B6270">17 tokens · 1 literal</span>
+      </div>
+      <label style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border: 1px solid #E4E7EC; border-radius: 8px; background: #F8F9FB">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5B6270" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        <input type="text" aria-label="Filter tokens" placeholder="Filter tokens" style="flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font-size: 13px">
+        <span style="font-size: 11px; color: #5B6270; padding: 1px 6px; border: 1px solid #E4E7EC; border-radius: 4px; background: #FFFFFF">/</span>
+      </label>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px">
+        <sc-for list="{{chips}}" as="c" hint-placeholder-count="6">
+          <button style="height: 26px; padding: 0 10px; border-radius: 13px; font-size: 12px; font-weight: 500; {{c.style}}">{{c.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+    <div style="flex: 1; overflow: auto; padding: 6px 8px 12px">
+      <sc-for list="{{groups}}" as="g" hint-placeholder-count="5">
+        <div style="display: flex; flex-direction: column">
+          <button style="display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 8px; border: 0; background: transparent; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #5B6270; cursor: pointer">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+            {{g.name}}
+            <span style="font-weight: 500; letter-spacing: 0; text-transform: none; color: #8A919E">{{g.count}}</span>
+          </button>
+          <sc-for list="{{g.tokens}}" as="t" hint-placeholder-count="4">
+            <div style="display: grid; grid-template-columns: minmax(0, 1fr) 196px; align-items: center; gap: 12px; height: 40px; padding: 0 8px 0 12px; border-radius: 8px; {{t.rowStyle}}">
+              <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12.5px; color: #1A1D23; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{t.key}}</span>
+              <sc-if value="{{t.drop}}" hint-placeholder-val="{{ false }}">
+                <div style="height: 30px; display: flex; align-items: center; gap: 8px; padding: 0 8px; border: 1.5px dashed #2F5BEA; border-radius: 6px; background: #FFFFFF; color: #2F5BEA; font-size: 12px; font-weight: 500; box-sizing: border-box">
+                  <span style="width: 16px; height: 16px; border-radius: 4px; background: #4682B4" aria-hidden="true"></span>
+                  Drop to assign $steel
+                </div>
+              </sc-if>
+              <sc-if value="{{t.notDrop}}" hint-placeholder-val="{{ true }}">
+                <button style="height: 30px; display: flex; align-items: center; gap: 8px; padding: 0 8px; border: 1px solid {{t.fieldBorder}}; border-radius: 6px; background: #FFFFFF; cursor: text; text-align: left">
+                  <span style="width: 16px; height: 16px; flex: none; border-radius: 4px; background: #{{t.hex}}; box-shadow: inset 0 0 0 1px rgba(16,24,40,.14)" aria-hidden="true"></span>
+                  <span style="flex: 1; min-width: 0; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><span style="color: #8A919E">{{t.prefix}}</span>{{t.label}}</span>
+                  <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; color: #5B6270">{{t.hexText}}</span>
+                </button>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <!-- Palette -->
+  <section style="flex: 0.9 1 360px; min-width: 0; height: 796px; display: flex; flex-direction: column; background: #FFFFFF; border: 1px solid #E4E7EC; border-radius: 12px; overflow: hidden">
+    <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 12px; border-bottom: 1px solid #EEF0F3">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+        <h2 style="margin: 0; font-size: 13px; font-weight: 600">Global palette</h2>
+        <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; color: #5B6270">GlobalPalette.json · read-only</span>
+      </div>
+      <label style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border: 1px solid #E4E7EC; border-radius: 8px; background: #F8F9FB">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5B6270" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        <input type="text" aria-label="Find color" placeholder="Find color by name or hex" style="flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font-size: 13px">
+      </label>
+    </div>
+    <div style="flex: 1; overflow: auto; padding: 14px 16px">
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px">
+        <sc-for list="{{palette}}" as="p" hint-placeholder-count="15">
+          <button style="display: flex; flex-direction: column; gap: 6px; padding: 0; border: 0; background: transparent; text-align: left; cursor: grab; {{p.wrapStyle}}">
+            <span style="height: 56px; border-radius: 8px; background: #{{p.hex}}; box-shadow: inset 0 0 0 1px rgba(16,24,40,.10); {{p.tileStyle}}" aria-hidden="true"></span>
+            <span style="display: flex; justify-content: space-between; align-items: baseline; gap: 4px; padding: 0 2px">
+              <span style="font-size: 12.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.name}}</span>
+              <span style="font-size: 11px; color: #5B6270">{{p.uses}}</span>
+            </span>
+            <span style="padding: 0 2px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; color: #5B6270">#{{p.hex}}</span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+    <div style="padding: 10px 16px; border-top: 1px solid #EEF0F3; font-size: 12px; color: #5B6270">Drag a swatch onto a mapping, or press Enter to assign it to the focused token.</div>
+  </section>
+</main>
+
+<!-- Status bar -->
+<footer style="height: 28px; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 16px; background: #FFFFFF; border-top: 1px solid #E4E7EC; font-size: 12px; color: #5B6270; flex-wrap: wrap">
+  <span>Editing <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #1A1D23">MyCustomTheme.json</span> · primitives from <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #1A1D23">GlobalPalette.json</span></span>
+  <span style="display: flex; gap: 12px"><span>↑↓ move</span><span>Enter edit</span><span>Tab next panel</span></span>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const P = {white:'FFFFFF',silver:'F0F0F0',whisper:'E8E8E8',concrete:'D1D1D1',asphalt:'888888',slate:'333333',black:'000000',sky:'ADD8E6',steel:'4682B4',midnightBlue:'191970',emerald:'2E8B57',forest:'228B22',crimson:'DC143C',flameRed:'E25822',gold:'FFD700'};
+    const G = [
+      ['Surfaces',[['surface.canvas','silver'],['surface.panel','white'],['surface.elevated','white'],['surface.sunken','whisper']]],
+      ['Text',[['text.primary','slate'],['text.secondary','asphalt'],['text.disabled','concrete'],['text.inverse','white']]],
+      ['Borders',[['border.subtle','whisper'],['border.strong','concrete']]],
+      ['Accents',[['accent.primary','midnightBlue'],['selection.background','sky'],['selection.text','midnightBlue']]],
+      ['Status',[['status.info','steel'],['status.success','emerald'],['status.warning','#E8A317'],['status.error','crimson']]]
+    ];
+    const uses = {};
+    const groups = G.map(([name, rows]) => ({
+      name, count: rows.length,
+      tokens: rows.map(([key, a]) => {
+        const lit = a.charAt(0) === '#';
+        if (!lit) uses[a] = (uses[a] || 0) + 1;
+        const hex = lit ? a.slice(1) : P[a];
+        const focus = key === 'accent.primary';
+        const drop = key === 'status.info';
+        return {
+          key, hex, drop, notDrop: !drop,
+          prefix: lit ? '' : '$', label: lit ? 'literal' : a,
+          hexText: '#' + hex,
+          fieldBorder: focus ? '#2F5BEA' : '#E4E7EC',
+          rowStyle: focus ? 'background: #EEF2FE; box-shadow: inset 0 0 0 1.5px #2F5BEA' : (drop ? 'background: #F5F8FF' : 'background: transparent')
+        };
+      })
+    }));
+    const palette = Object.keys(P).map((name) => {
+      const n = uses[name] || 0;
+      const dragging = name === 'steel';
+      return {
+        name, hex: P[name], uses: n ? n + '×' : '',
+        wrapStyle: dragging ? 'opacity: .55' : '',
+        tileStyle: dragging ? 'outline: 2px solid #2F5BEA; outline-offset: 2px' : ''
+      };
+    });
+    const chips = ['All','Surfaces','Text','Borders','Accents','Status'].map((label, i) => ({
+      label,
+      style: i === 0 ? 'border: 1px solid #1A1D23; background: #1A1D23; color: #FFFFFF' : 'border: 1px solid #E4E7EC; background: #FFFFFF; color: #3A404C'
+    }));
+    return { groups, palette, chips };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Theme Editor — Precision Inspector</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:"IBM Plex Sans",system-ui,"Segoe UI",sans-serif;color:#1C1B19;background:#FAFAF7}
+a{color:#0F6B63}a:hover{color:#0A4F49}
+button{font:inherit;color:inherit}
+input{font:inherit;color:inherit}
+input::placeholder{color:#6E6A62}
+</style>
+</helmet>
+<div style="min-height: 900px; display: flex; flex-direction: column; background: #FAFAF7; color: #1C1B19; font-family: 'IBM Plex Sans', system-ui, sans-serif">
+
+<!-- Toolbar -->
+<header style="min-height: 44px; flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; padding: 0 14px; border-bottom: 1px solid #E7E4DC; background: #FFFFFF">
+  <h1 style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .02em">THEME EDITOR</h1>
+  <span style="width: 1px; height: 18px; background: #E7E4DC" aria-hidden="true"></span>
+  <button style="display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border: 0; border-radius: 4px; background: #F3F1EC; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; cursor: pointer">MyCustomTheme.json <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6E6A62" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+  <span style="font-size: 12px; color: #6E6A62">extends</span>
+  <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; color: #4A4740">DefaultLight.json</span>
+  <div style="flex: 1"></div>
+  <div style="display: flex; align-items: center; gap: 12px; font-size: 12px">
+    <span style="display: flex; align-items: center; gap: 6px; color: #0F6B63"><span style="width: 7px; height: 7px; border-radius: 50%; background: #0F6B63" aria-hidden="true"></span>References OK</span>
+    <span style="display: flex; align-items: center; gap: 6px; color: #9A4A00"><span style="width: 7px; height: 7px; background: #C26200; transform: rotate(45deg)" aria-hidden="true"></span>3 contrast warnings</span>
+  </div>
+  <span style="width: 1px; height: 18px; background: #E7E4DC" aria-hidden="true"></span>
+  <button style="height: 28px; padding: 0 10px; border: 1px solid #DAD6CC; border-radius: 4px; background: #FFFFFF; font-size: 12px; cursor: pointer">Diff</button>
+  <button style="height: 28px; padding: 0 12px; border: 0; border-radius: 4px; background: #1C1B19; color: #FAFAF7; font-size: 12px; font-weight: 500; cursor: pointer">Save</button>
+</header>
+
+<main style="flex: 1; display: flex; flex-wrap: wrap; align-items: stretch">
+
+  <!-- Preview pane -->
+  <section style="flex: 1 1 400px; min-width: 0; height: 830px; display: flex; flex-direction: column; border-right: 1px solid #E7E4DC">
+    <div style="display: flex; align-items: stretch; gap: 18px; height: 38px; padding: 0 14px; border-bottom: 1px solid #E7E4DC" role="tablist" aria-label="Preview">
+      <button role="tab" aria-selected="false" style="border: 0; border-bottom: 2px solid transparent; background: transparent; padding: 0; font-size: 12px; color: #6E6A62">General</button>
+      <button role="tab" aria-selected="false" style="border: 0; border-bottom: 2px solid transparent; background: transparent; padding: 0; font-size: 12px; color: #6E6A62">Chess board</button>
+      <button role="tab" aria-selected="true" style="border: 0; border-bottom: 2px solid #1C1B19; background: transparent; padding: 0; font-size: 12px; font-weight: 600">Controls</button>
+      <div style="flex: 1"></div>
+      <span style="align-self: center; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; color: #6E6A62">surface.canvas</span>
+    </div>
+    <div style="flex: 1; overflow: auto; background: #F0F0F0; padding: 18px; display: flex; flex-direction: column; gap: 14px; color: #333333">
+      <div style="background: #FFFFFF; border: 1px solid #D1D1D1; border-radius: 4px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+        <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10.5px; color: #6E6A62; letter-spacing: .04em">BUTTONS</span>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <button style="height: 30px; padding: 0 12px; border: 0; border-radius: 4px; background: #191970; color: #FFFFFF; font-size: 12px">Primary</button>
+          <button style="height: 30px; padding: 0 12px; border: 1px solid #D1D1D1; border-radius: 4px; background: #FFFFFF; color: #333333; font-size: 12px">Secondary</button>
+          <button style="height: 30px; padding: 0 12px; border: 2px solid #191970; border-radius: 4px; background: #FFFFFF; color: #333333; font-size: 12px">Focused</button>
+          <button disabled style="height: 30px; padding: 0 12px; border: 1px solid #E8E8E8; border-radius: 4px; background: #FFFFFF; color: #D1D1D1; font-size: 12px">Disabled</button>
+        </div>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #D1D1D1; border-radius: 4px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+        <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10.5px; color: #6E6A62; letter-spacing: .04em">FIELDS</span>
+        <label style="display: grid; grid-template-columns: 90px minmax(0, 1fr); align-items: center; gap: 10px; font-size: 12px">Host
+          <input type="text" value="localhost" style="height: 28px; padding: 0 8px; border: 1px solid #D1D1D1; border-radius: 3px; background: #E8E8E8; color: #333333; font-size: 12px; box-sizing: border-box">
+        </label>
+        <label style="display: grid; grid-template-columns: 90px minmax(0, 1fr); align-items: center; gap: 10px; font-size: 12px">Port
+          <input type="text" value="80a0" style="height: 28px; padding: 0 8px; border: 1px solid #DC143C; border-radius: 3px; background: #E8E8E8; color: #333333; font-size: 12px; box-sizing: border-box">
+        </label>
+        <span style="padding-left: 100px; font-size: 11.5px; color: #DC143C">Port must be a number.</span>
+        <label style="display: flex; align-items: center; gap: 8px; font-size: 12px; padding-left: 100px">
+          <span style="width: 28px; height: 16px; border-radius: 8px; background: #191970; position: relative; flex: none" aria-hidden="true"><span style="position: absolute; right: 2px; top: 2px; width: 12px; height: 12px; border-radius: 6px; background: #FFFFFF"></span></span>
+          Reconnect automatically
+        </label>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #D1D1D1; border-radius: 4px; overflow: hidden; font-size: 12px">
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) 70px 70px; padding: 7px 12px; background: #E8E8E8; font-weight: 600"><span>Process</span><span>CPU</span><span>State</span></div>
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) 70px 70px; padding: 7px 12px; border-top: 1px solid #E8E8E8"><span>indexer</span><span>12%</span><span style="color: #2E8B57">Running</span></div>
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) 70px 70px; padding: 7px 12px; background: #ADD8E6; color: #191970; font-weight: 500"><span>renderer</span><span>4%</span><span>Running</span></div>
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) 70px 70px; padding: 7px 12px; border-top: 1px solid #E8E8E8"><span>sync</span><span>0%</span><span style="color: #D1D1D1">Idle</span></div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #FFFFFF; border: 1px solid #D1D1D1; border-radius: 4px; font-size: 12px">
+        <span style="width: 18px; height: 18px; border-radius: 50%; background: #4682B4; color: #FFFFFF; display: grid; place-items: center; font-weight: 600; font-size: 11px" aria-hidden="true">i</span>
+        Two tools are using their own defaults.
+      </div>
+    </div>
+  </section>
+
+  <!-- Mapping table + inspector -->
+  <section style="flex: 1.35 1 480px; min-width: 0; height: 830px; display: flex; flex-direction: column; border-right: 1px solid #E7E4DC; background: #FFFFFF">
+    <div style="display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 10px 0 14px; border-bottom: 1px solid #E7E4DC">
+      <h2 style="margin: 0; font-size: 12px; font-weight: 600">Mappings</h2>
+      <label style="flex: 1; display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; border: 1px solid #E7E4DC; border-radius: 4px; background: #FAFAF7">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6E6A62" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        <input type="text" aria-label="Filter tokens" value="" placeholder="text.  status.  $steel  #E8…" style="flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11.5px">
+      </label>
+      <button style="height: 26px; padding: 0 8px; border: 1px solid #E7E4DC; border-radius: 4px; background: #FFFFFF; font-size: 11.5px; cursor: pointer">Issues only</button>
+    </div>
+    <div style="display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 76px 86px; gap: 10px; align-items: center; height: 28px; padding: 0 14px; border-bottom: 1px solid #E7E4DC; background: #FAFAF7; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10.5px; color: #6E6A62; letter-spacing: .04em">
+      <span>TOKEN</span><span>VALUE</span><span>RESOLVED</span><span>CONTRAST</span>
+    </div>
+    <div style="flex: 1; overflow: auto">
+      <sc-for list="{{groups}}" as="g" hint-placeholder-count="5">
+        <div>
+          <div style="display: flex; align-items: center; gap: 8px; height: 26px; padding: 0 14px; background: #F6F4EF; border-bottom: 1px solid #EFECE5; font-size: 11px; font-weight: 600; color: #4A4740">{{g.name}} <span style="font-weight: 400; color: #6E6A62">{{g.count}}</span></div>
+          <sc-for list="{{g.tokens}}" as="t" hint-placeholder-count="4">
+            <div style="display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 76px 86px; gap: 10px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid #F1EFE9; {{t.rowStyle}}">
+              <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{t.key}}</span>
+              <span style="display: flex; align-items: center; gap: 7px; min-width: 0">
+                <span style="width: 14px; height: 14px; flex: none; border-radius: 2px; background: #{{t.hex}}; box-shadow: inset 0 0 0 1px rgba(28,27,25,.18)" aria-hidden="true"></span>
+                <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; {{t.valueStyle}}">{{t.value}}</span>
+              </span>
+              <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; color: #6E6A62">#{{t.hex}}</span>
+              <span style="display: flex; align-items: center; gap: 5px; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; {{t.crStyle}}">{{t.cr}}</span>
+            </div>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+
+    <!-- Inspector drawer -->
+    <div style="flex: none; border-top: 1px solid #E7E4DC; background: #FAFAF7; padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+        <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12.5px; font-weight: 500">text.secondary</span>
+        <span style="font-size: 11.5px; color: #6E6A62">Subtitles, metadata, captions</span>
+      </div>
+      <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px">
+        <span style="padding: 3px 7px; border: 1px solid #DAD6CC; border-radius: 3px; background: #FFFFFF">text.secondary</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6E6A62" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+        <span style="padding: 3px 7px; border: 1px solid #DAD6CC; border-radius: 3px; background: #FFFFFF">$asphalt</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6E6A62" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+        <span style="display: flex; align-items: center; gap: 6px; padding: 3px 7px; border: 1px solid #DAD6CC; border-radius: 3px; background: #FFFFFF"><span style="width: 10px; height: 10px; background: #888888; border-radius: 2px" aria-hidden="true"></span>#888888</span>
+        <span style="color: #6E6A62">· GlobalPalette.json:6</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <div style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: #FFFFFF; border: 1px solid #E7E4DC; border-radius: 4px">
+          <span style="font-size: 15px; color: #888888; font-weight: 500">Aa</span>
+          <span style="display: flex; flex-direction: column; font-size: 11.5px"><span style="font-weight: 600; color: #9A4A00">3.54 : 1 on surface.panel</span><span style="color: #6E6A62">Below 4.5 : 1 for body text</span></span>
+        </div>
+        <button style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: #FFFFFF; border: 1px dashed #0F6B63; border-radius: 4px; text-align: left; cursor: pointer">
+          <span style="width: 18px; height: 18px; border-radius: 3px; background: #5F5F5F; flex: none" aria-hidden="true"></span>
+          <span style="display: flex; flex-direction: column; font-size: 11.5px"><span style="font-weight: 600; color: #0F6B63">Use literal #5F5F5F</span><span style="color: #6E6A62">6.4 : 1 · nearest passing gray</span></span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Palette pane -->
+  <section style="flex: 0.85 1 330px; min-width: 0; height: 830px; display: flex; flex-direction: column">
+    <div style="display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 14px; border-bottom: 1px solid #E7E4DC">
+      <h2 style="margin: 0; font-size: 12px; font-weight: 600">Palette</h2>
+      <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; color: #6E6A62">15 aliases</span>
+      <div style="flex: 1"></div>
+      <button aria-label="Search palette" style="width: 26px; height: 26px; display: grid; place-items: center; border: 1px solid #E7E4DC; border-radius: 4px; background: #FFFFFF; cursor: pointer"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#4A4740" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></button>
+    </div>
+    <div style="flex: 1; overflow: auto; padding: 6px 0 12px">
+      <sc-for list="{{families}}" as="f" hint-placeholder-count="5">
+        <div style="padding: 10px 14px 4px; display: flex; flex-direction: column; gap: 6px">
+          <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10.5px; color: #6E6A62; letter-spacing: .04em">{{f.name}}</span>
+          <div style="display: flex; height: 22px; border-radius: 3px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(28,27,25,.12)">
+            <sc-for list="{{f.colors}}" as="c" hint-placeholder-count="4">
+              <span style="flex: 1; background: #{{c.hex}}" aria-hidden="true"></span>
+            </sc-for>
+          </div>
+          <sc-for list="{{f.colors}}" as="c" hint-placeholder-count="4">
+            <button style="display: grid; grid-template-columns: 14px minmax(0, 1fr) 64px 22px; gap: 8px; align-items: center; height: 26px; padding: 0 6px; margin: 0 -6px; border: 0; border-radius: 3px; text-align: left; cursor: grab; {{c.rowStyle}}">
+              <span style="width: 14px; height: 14px; border-radius: 2px; background: #{{c.hex}}; box-shadow: inset 0 0 0 1px rgba(28,27,25,.18)" aria-hidden="true"></span>
+              <span style="font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.name}}</span>
+              <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; color: #6E6A62">#{{c.hex}}</span>
+              <span style="font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; color: #6E6A62; text-align: right">{{c.uses}}</span>
+            </button>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+</main>
+
+<footer style="min-height: 26px; flex: none; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 0 14px; border-top: 1px solid #E7E4DC; background: #FFFFFF; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; color: #6E6A62">
+  <span>MyCustomTheme.json · GlobalPalette.json (read-only) · 17 tokens · 1 literal</span>
+  <span>Ln text.secondary · Alt+↑↓ cycle alias</span>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const P = {white:'FFFFFF',silver:'F0F0F0',whisper:'E8E8E8',concrete:'D1D1D1',asphalt:'888888',slate:'333333',black:'000000',sky:'ADD8E6',steel:'4682B4',midnightBlue:'191970',emerald:'2E8B57',forest:'228B22',crimson:'DC143C',flameRed:'E25822',gold:'FFD700'};
+    const G = [
+      ['Surfaces',[['surface.canvas','silver'],['surface.panel','white'],['surface.elevated','white'],['surface.sunken','whisper']]],
+      ['Text',[['text.primary','slate','12.6'],['text.secondary','asphalt','3.54'],['text.disabled','concrete','n/a'],['text.inverse','white','15.3']]],
+      ['Borders',[['border.subtle','whisper'],['border.strong','concrete']]],
+      ['Accents',[['accent.primary','midnightBlue','15.3'],['selection.background','sky'],['selection.text','midnightBlue','10.0']]],
+      ['Status',[['status.info','steel','4.11'],['status.success','emerald','4.24'],['status.warning','#E8A317','2.17'],['status.error','crimson','4.99']]]
+    ];
+    const uses = {};
+    const groups = G.map(([name, rows]) => ({
+      name, count: rows.length,
+      tokens: rows.map(([key, a, cr]) => {
+        const lit = a.charAt(0) === '#';
+        if (!lit) uses[a] = (uses[a] || 0) + 1;
+        const hex = lit ? a.slice(1) : P[a];
+        const n = parseFloat(cr);
+        const isStatus = key.indexOf('status.') === 0;
+        const pass = !cr || cr === 'n/a' || n >= 4.5 || (isStatus && n >= 3);
+        const focus = key === 'text.secondary';
+        return {
+          key, hex,
+          value: lit ? a : '$' + a,
+          valueStyle: lit ? 'color: #9A4A00' : 'color: #1C1B19',
+          cr: !cr ? '' : (cr === 'n/a' ? 'exempt' : (pass ? '✓ ' : '▲ ') + cr),
+          crStyle: !cr || cr === 'n/a' ? 'color: #8C877D' : (pass ? 'color: #0F6B63' : 'color: #9A4A00; font-weight: 500'),
+          rowStyle: focus ? 'background: #E8F3F1; box-shadow: inset 2px 0 0 #0F6B63' : ''
+        };
+      })
+    }));
+    const F = [
+      ['NEUTRALS',['white','silver','whisper','concrete','asphalt','slate','black']],
+      ['BLUES',['sky','steel','midnightBlue']],
+      ['GREENS',['emerald','forest']],
+      ['WARM',['gold','flameRed','crimson']]
+    ];
+    const families = F.map(([name, ns]) => ({
+      name,
+      colors: ns.map((n) => ({
+        name: n, hex: P[n], uses: uses[n] ? String(uses[n]) : '·',
+        rowStyle: n === 'asphalt' ? 'background: #E8F3F1' : 'background: transparent'
+      }))
+    }));
+    return { groups, families };
+  }
+}
+</script>
+</body>
+</html>

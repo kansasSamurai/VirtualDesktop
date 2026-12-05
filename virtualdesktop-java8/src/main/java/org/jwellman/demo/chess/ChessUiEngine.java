@@ -4,6 +4,7 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
+import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.Graphics;
@@ -32,6 +33,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSeparator;
 import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 import javax.swing.border.Border;
 import javax.swing.border.CompoundBorder;
 import javax.swing.border.EmptyBorder;
@@ -871,7 +873,7 @@ public class ChessUiEngine {
         GridBagConstraints c = new GridBagConstraints();
         c.anchor = GridBagConstraints.WEST;
         c.gridx = 0;
-        c.gridwidth = 3;
+        c.gridwidth = 4;
         c.gridy = 0;
         p.add(options.Chooser.FLIP_BOARD, c);
         c.gridy = 1;
@@ -920,6 +922,33 @@ public class ChessUiEngine {
         p.add(black, c);
         c.gridx = 2;
         p.add(new JLabel(label), c);
+        c.gridx = 3;
+        c.insets = new Insets(0, 4, 0, 0);
+        p.add(createToggleBothLink(label, white, black), c);
+    }
+
+    /**
+     * A button styled as a web link that flips each of a row's two checkboxes to
+     * its opposite value.
+     */
+    private JButton createToggleBothLink(String label, JCheckBox white, JCheckBox black) {
+        final JButton link = new JButton("<html><u>Toggle Both</u></html>");
+        link.setToolTipText("Toggle " + label + " for White and Black");
+        link.setBorder(new EmptyBorder(0, 0, 0, 0));
+        link.setContentAreaFilled(false);
+        link.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        link.setFont(link.getFont().deriveFont(link.getFont().getSize2D() - 1.0f));
+
+        // Not every look and feel defines a link color
+        final Color linkColor = UIManager.getColor("Component.linkColor");
+        link.setForeground(linkColor != null ? linkColor : new Color(0, 102, 204));
+
+        // doClick, unlike setSelected, also runs each checkbox's own listeners
+        link.addActionListener(e -> {
+            white.doClick(0);
+            black.doClick(0);
+        });
+        return link;
     }
 
     public JPanel createSettings() {

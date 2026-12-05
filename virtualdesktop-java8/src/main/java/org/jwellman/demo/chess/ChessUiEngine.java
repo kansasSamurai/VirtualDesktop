@@ -423,7 +423,7 @@ public class ChessUiEngine {
                 ChessPiece occupant = game.getPieceAt(capturePoint);
                 if (occupant == null) {
                     // Case B: En Passant Capture (Square is empty, but it's the active temporal target)
-                    if (capturePoint.equals(game.getEnPassantVulnerableSquare())) {
+                    if (token.getPiece().isPawn() && capturePoint.equals(game.getEnPassantVulnerableSquare())) {
                         validDestinations.add(capturePoint);
                     }
                 } else {
@@ -522,6 +522,7 @@ public class ChessUiEngine {
                 new PromotionChoiceDialog(chessBoard, piece.isWhite(), (chosenType) -> {
 
                     // 2. DOMAIN MUTATION: Swap the Pawn out for the shiny new piece!
+                    final Point enPassantBefore = game.getEnPassantVulnerableSquare();
                     PromotionResult promotionResult = game.executePromotion(piece, droppedAt, chosenType);
                     ChessPiece promotedPiece = promotionResult.getPromotedPiece();
                     ChessPiece capturedPiece = promotionResult.getCapturedPiece();
@@ -551,7 +552,7 @@ public class ChessUiEngine {
                     // 4. TIMELINE HISTORY UPDATE: Capture the event delta
                     MoveEvent event = new MoveEvent(logicalOriginPoint, droppedAt,
                             piece, capturedPiece,
-                            null, false,
+                            enPassantBefore, false,
                             promotedPiece);
                     undoStack.push(event);
                     redoStack.clear();
@@ -569,6 +570,7 @@ public class ChessUiEngine {
                 if (onboard && validDestinations.contains(droppedAt)) {
                     // cache this value because submitMove will alter it
                     boolean hasNotMoved = token.getPiece().hasNotMoved();
+                    final Point enPassantBefore = game.getEnPassantVulnerableSquare();
                     MoveAnalysis result = game.submitMove(logicalOriginPoint, droppedAt);
                     if (result.isAccepted()) {
                         System.out.println("Move was accepted to: " + droppedAt);
@@ -579,7 +581,7 @@ public class ChessUiEngine {
                         boolean wasInitialPawnMove = ChessPiece.Type.PAWN == token.getPiece().getType() && hasNotMoved;
                         MoveEvent move = new MoveEvent(logicalOriginPoint, droppedAt, 
                                 token.getPiece(), result.getCapturedPiece().orElse(null), 
-                                null, wasInitialPawnMove );
+                                enPassantBefore, wasInitialPawnMove );
                         recordMove(move);
                     } else {
                         System.out.println("Move was rejected to: " + droppedAt + ", because " + result.getResultType());
@@ -809,6 +811,7 @@ public class ChessUiEngine {
         Point kingOrigin = king.getPosition();
         Point rookOrigin = rook.getPosition();
 
+        final Point enPassantBefore = game.getEnPassantVulnerableSquare();
         MoveAnalysis result = game.submitCastle(white, kingside);
         if (!result.isAccepted()) {
             System.out.println("Castle rejected: " + result.getResultType());
@@ -820,7 +823,7 @@ public class ChessUiEngine {
         chessBoard.revalidate();
         chessBoard.repaint();
 
-        MoveEvent event = new MoveEvent(kingOrigin, king.getPosition(), king, null, null, false,
+        MoveEvent event = new MoveEvent(kingOrigin, king.getPosition(), king, null, enPassantBefore, false,
                 rook, rookOrigin, rook.getPosition());
         recordMove(event);
 

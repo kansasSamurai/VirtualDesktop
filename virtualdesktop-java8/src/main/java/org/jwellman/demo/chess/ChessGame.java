@@ -186,6 +186,9 @@ public class ChessGame {
         // remove the piece/pawn
         activePieces.remove(piece.getPosition());
 
+        // Any en passant chance lasts for one move only
+        enPassantVulnerableSquare = null;
+
         // capture whatever piece (if any) currently occupies the destination square
         ChessPiece capturedPiece = activePieces.remove(droppedAt);
         if (capturedPiece != null) {
@@ -239,11 +242,26 @@ public class ChessGame {
             return new MoveAnalysis(ResultType.REJECTED_SELF_CHECK, false, null, "");
         }
 
+        // An en passant capture lands on the empty square the enemy pawn passed over
+        final boolean enPassant = piece.isPawn() && to.equals(enPassantVulnerableSquare)
+                && !activePieces.containsKey(to);
+
         // 4. Move the piece...
         // ... remove/capture the piece at the target square (can be null if empty)
         ChessPiece capturedPiece = activePieces.remove(to); // Captures null if empty
         // ... remove the moving piece from its current square
         activePieces.remove(from);
+        if (enPassant) {
+            // The captured pawn is beside the origin, not on the destination
+            capturedPiece = activePieces.remove(new Point(to.x, from.y));
+        }
+
+        // A two square pawn advance can be answered en passant, on the next move only
+        if (piece.isPawn() && Math.abs(to.y - from.y) == 2) {
+            enPassantVulnerableSquare = new Point(from.x, (from.y + to.y) / 2);
+        } else {
+            enPassantVulnerableSquare = null;
+        }
         if (capturedPiece != null) {
              // 4b. Execute Capture if a piece occupies the destination
             if (capturedPiece.isWhite()) 
@@ -325,6 +343,7 @@ public class ChessGame {
         king.setPosition(kingTo);
         rook.setPosition(rookTo);
 
+        enPassantVulnerableSquare = null;
         generateMatrix(activePieces);
         advanceTurn();
         dumpBoardToConsole(activePieces);
@@ -338,6 +357,29 @@ public class ChessGame {
 
     public Point getEnPassantVulnerableSquare() {
         return enPassantVulnerableSquare;
+    }
+
+    /**
+     * The square of the pawn that can be captured en passant right now, or null if
+     * there is none: it takes both a pawn that has just advanced two squares and an
+     * enemy pawn beside it.
+     */
+    public Point getEnPassantCapturablePawn() {
+        final Point passed = enPassantVulnerableSquare;
+        if (passed == null) {
+            return null;
+        }
+
+        // The passed square is on the third rank for White and the sixth for Black
+        final boolean whiteAdvanced = passed.y == 2;
+        final Point pawnSquare = new Point(passed.x, whiteAdvanced ? passed.y + 1 : passed.y - 1);
+        for (int side = -1; side <= 1; side += 2) {
+            final ChessPiece neighbor = getPieceAt(new Point(pawnSquare.x + side, pawnSquare.y));
+            if (neighbor != null && neighbor.isPawn() && neighbor.isWhite() != whiteAdvanced) {
+                return pawnSquare;
+            }
+        }
+        return null;
     }
 
     public void setExcludeKingFromControl(boolean white, boolean exclude) {
@@ -538,9 +580,9 @@ public class ChessGame {
     public void restoreCapturedPiece(MoveEvent event) {
         ChessPiece piece = event.getCapturedPiece();
         if (piece != null) {
-            // Handle standard vs en passant placement
-            Point spawnPoint = event.getDestination(); // TODO test this, the original AI code is below
-                    // .getCapturedLocation(); 
+            // A captured piece keeps the position it was taken from, which for an en
+            // passant capture is not the destination of the move
+            Point spawnPoint = new Point(piece.getPosition());
             activePieces.put(spawnPoint, event.getCapturedPiece());
             if (piece.isWhite())
                 whiteCaptured.remove(piece);

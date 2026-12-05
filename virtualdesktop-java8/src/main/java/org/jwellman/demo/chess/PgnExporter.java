@@ -195,6 +195,11 @@ final class PgnExporter {
             board.put(event.getRookDestination(), rook);
         }
 
+        // A pawn capture onto an empty square is en passant: the victim is beside the origin
+        if (mover.isPawn() && event.getCapturedPiece() != null && !board.containsKey(to)) {
+            board.remove(new Point(to.x, event.getOrigin().y));
+        }
+
         if (event.getPromotedPiece() != null) {
             board.put(to, new ChessPiece(event.getPromotedPiece().getType(), mover.isWhite(), to));
         } else {

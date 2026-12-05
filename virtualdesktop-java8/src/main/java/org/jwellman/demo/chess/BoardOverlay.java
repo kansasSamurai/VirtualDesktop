@@ -16,7 +16,8 @@ import javax.swing.SwingUtilities;
 
 /**
  * A transparent sheet over the whole board that draws every marker above the
- * pieces: pin line outlines, move targets, control badges and x-ray markers. Fills that color a whole
+ * pieces: pin line outlines, move targets, control badges, x-ray markers and the en
+ * passant ring. Fills that color a whole
  * square belong underneath the pieces, in {@link BoardSquare}.
  *
  * <p>Marker positions are taken from the squares themselves, so board orientation
@@ -50,6 +51,9 @@ class BoardOverlay extends JComponent {
     private static final Color PIN_LINE_OCCUPIED = new Color(255, 0, 0);
     private static final Stroke STROKE_PIN_LINE = new BasicStroke(3.0f);
     private static final int PIN_LINE_INSET = 7; // from the square's edges
+    private static final Color EN_PASSANT_RING = new Color(0, 200, 220);
+    private static final Stroke STROKE_EN_PASSANT_RING = new BasicStroke(
+            3.0f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10.0f, new float[] { 6.0f, 4.0f }, 0.0f);
 
     private final ChessGame game;
     private final BoardSquare[][] squares;
@@ -111,7 +115,11 @@ class BoardOverlay extends JComponent {
         if (whiteXray || blackXray) {
             paintXrayRing(g2, width);
         }
-        // After the ring so that they sit on top of it. White upper left, black upper right
+        // Dashed, so that an x-ray ring underneath still shows through
+        if (new Point(file, rank).equals(game.getEnPassantCapturablePawn())) {
+            paintEnPassantRing(g2, width);
+        }
+        // After the rings so that they sit on top of them. White upper left, black upper right
         if (SHOW_XRAY_SIDE_DOTS) {
             if (whiteXray) {
                 paintXraySideDot(g2, width, -1, Color.WHITE);
@@ -212,6 +220,14 @@ class BoardOverlay extends JComponent {
         g2.setColor(PUSH_PIN_RIM);
         g2.setStroke(STROKE_PUSH_PIN_RIM);
         g2.drawOval(x, y, PUSH_PIN_DIAMETER, PUSH_PIN_DIAMETER);
+    }
+
+    /** Marks the pawn that can be captured en passant, on the same circle as its rim. */
+    private void paintEnPassantRing(Graphics2D g2, int width) {
+        final int diameter = width - (ChessPieceToken.RIM_INSET * 2);
+        g2.setColor(EN_PASSANT_RING);
+        g2.setStroke(STROKE_EN_PASSANT_RING);
+        g2.drawOval(ChessPieceToken.RIM_INSET, ChessPieceToken.RIM_INSET, diameter, diameter);
     }
 
     /** The same circle as a piece's rim, so it covers that rim when the square is occupied. */

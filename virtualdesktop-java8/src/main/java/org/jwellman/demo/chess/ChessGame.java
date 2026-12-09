@@ -308,26 +308,53 @@ public class ChessGame {
     }
 
     /**
-     * The Definitive State Mutation Gatekeeper for castling. Skips geometry/self-check
-     * validation for now (see ChessMoveValidator.castlingExposesKingToCheck) - the caller
-     * is trusted to only invoke this for a legal castle. Still guards against a stale
-     * king/rook anchor (e.g. a rook that was actually captured earlier) corrupting the board.
+     * Whether the structural conditions for castling hold: the king and the rook are
+     * both on their starting squares and have never moved, and every square between
+     * them is empty. Whose turn it is, and whether the king is in check or crosses an
+     * attacked square, are not considered (the latter waits on check detection, see
+     * ChessMoveValidator.castlingExposesKingToCheck).
+     */
+    public boolean isCastlingAvailable(boolean white, boolean kingside) {
+        final ChessPiece king = getKing(white);
+        final ChessPiece rook = getRook(white, kingside);
+        if (king == null || rook == null || king.hasMoved() || rook.hasMoved()) {
+            return false;
+        }
+
+        final int rank = white ? 0 : 7;
+        if (activePieces.get(new Point(4, rank)) != king
+                || activePieces.get(new Point(kingside ? 7 : 0, rank)) != rook) {
+            return false;
+        }
+
+        // Between the king (file 4) and the rook: f and g, or b, c and d
+        final int firstBetween = kingside ? 5 : 1;
+        final int lastBetween = kingside ? 6 : 3;
+        for (int file = firstBetween; file <= lastBetween; file++) {
+            if (activePieces.containsKey(new Point(file, rank))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * The Definitive State Mutation Gatekeeper for castling. Rejects a castle whose
+     * structural conditions do not hold (see {@link #isCastlingAvailable}); the check
+     * conditions still wait on check detection.
      */
     public MoveAnalysis submitCastle(boolean white, boolean kingside) {
         if (white != isWhiteTurn) {
             return new MoveAnalysis(ResultType.REJECTED_OUT_OF_TURN, false, null, "");
         }
 
-        ChessPiece king = getKing(white);
-        ChessPiece rook = getRook(white, kingside);
-        if (king == null || rook == null
-                || activePieces.get(king.getPosition()) != king
-                || activePieces.get(rook.getPosition()) != rook) {
+        if (!isCastlingAvailable(white, kingside)) {
             return new MoveAnalysis(ResultType.REJECTED_CASTLING_UNAVAILABLE, false, null, "");
         }
 
-        // TODO: real castling legality once ChessMoveValidator's check-detection exists
-        // (king/rook must be unmoved, path clear, king not moving through/into check).
+        ChessPiece king = getKing(white);
+        ChessPiece rook = getRook(white, kingside);
+
         if (validator.castlingExposesKingToCheck(this, white, kingside)) {
             return new MoveAnalysis(ResultType.REJECTED_SELF_CHECK, false, null, "");
         }
@@ -564,12 +591,10 @@ public class ChessGame {
         // update the piece itself
         event.getMovedPiece().setPosition(event.getOrigin());
 
-        // Reset the moved flag if this transaction was its maiden voyage
-        if (event.getMovedPiece().getType() == Type.PAWN) {
-            if (event.wasInitialPawnMove()) {
-                System.out.println("restoreMovedPiece: " );
-                event.getMovedPiece().setHasMoved(false);
-            }
+        // Reset the moved flag if this transaction was its maiden voyage. It matters
+        // for any piece: a pawn's two square advance and castling both depend on it.
+        if (event.wasFirstMove()) {
+            event.getMovedPiece().setHasMoved(false);
         }
 
         // restore whose turn it is
@@ -596,6 +621,9 @@ public class ChessGame {
         activePieces.remove(event.getRookDestination());
         activePieces.put(event.getRookOrigin(), rook);
         rook.setPosition(event.getRookOrigin());
+
+        // Castling needs an unmoved rook, so this one had not moved before the castle
+        rook.setHasMoved(false);
     }
 
 }

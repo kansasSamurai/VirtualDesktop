@@ -11,7 +11,7 @@ public final class MoveEvent {
     private final ChessPiece movedPiece;
     private final ChessPiece capturedPiece; // Nullable
     private final Point enPassantSquareBeforeMove; // For restoring previous EP state
-    private final boolean wasInitialPawnMove;
+    private final boolean wasFirstMove;
     private final ChessPiece rookMoved; // Nullable - set only for castling
     private final Point rookOrigin;
     private final Point rookDestination;
@@ -20,32 +20,32 @@ public final class MoveEvent {
     // Package-private constructor...
     MoveEvent(Point origin, Point destination,
             ChessPiece movedPiece, ChessPiece capturedPiece,
-            Point enPassantSquareBeforeMove, boolean wasInitialPawnMove) {
+            Point enPassantSquareBeforeMove, boolean wasFirstMove) {
         this(origin, destination, movedPiece, capturedPiece, enPassantSquareBeforeMove,
-                wasInitialPawnMove, null, null, null, null);
+                wasFirstMove, null, null, null, null);
     }
 
     // Package-private constructor for castling, carrying the rook's half of the move...
     MoveEvent(Point origin, Point destination,
             ChessPiece movedPiece, ChessPiece capturedPiece,
-            Point enPassantSquareBeforeMove, boolean wasInitialPawnMove,
+            Point enPassantSquareBeforeMove, boolean wasFirstMove,
             ChessPiece rookMoved, Point rookOrigin, Point rookDestination) {
         this(origin, destination, movedPiece, capturedPiece, enPassantSquareBeforeMove,
-                wasInitialPawnMove, rookMoved, rookOrigin, rookDestination, null);
+                wasFirstMove, rookMoved, rookOrigin, rookDestination, null);
     }
 
     // Package-private constructor for promotion, carrying the newly-promoted piece...
     MoveEvent(Point origin, Point destination,
             ChessPiece movedPiece, ChessPiece capturedPiece,
-            Point enPassantSquareBeforeMove, boolean wasInitialPawnMove,
+            Point enPassantSquareBeforeMove, boolean wasFirstMove,
             ChessPiece promotedPiece) {
         this(origin, destination, movedPiece, capturedPiece, enPassantSquareBeforeMove,
-                wasInitialPawnMove, null, null, null, promotedPiece);
+                wasFirstMove, null, null, null, promotedPiece);
     }
 
     private MoveEvent(Point origin, Point destination,
             ChessPiece movedPiece, ChessPiece capturedPiece,
-            Point enPassantSquareBeforeMove, boolean wasInitialPawnMove,
+            Point enPassantSquareBeforeMove, boolean wasFirstMove,
             ChessPiece rookMoved, Point rookOrigin, Point rookDestination,
             ChessPiece promotedPiece) {
         super();
@@ -54,7 +54,7 @@ public final class MoveEvent {
         this.movedPiece = movedPiece;
         this.capturedPiece = capturedPiece;
         this.enPassantSquareBeforeMove = enPassantSquareBeforeMove;
-        this.wasInitialPawnMove = wasInitialPawnMove;
+        this.wasFirstMove = wasFirstMove;
         this.rookMoved = rookMoved;
         this.rookOrigin = rookOrigin;
         this.rookDestination = rookDestination;
@@ -81,8 +81,8 @@ public final class MoveEvent {
         return enPassantSquareBeforeMove;
     }
 
-    protected boolean wasInitialPawnMove() {
-        return wasInitialPawnMove;
+    protected boolean wasFirstMove() {
+        return wasFirstMove;
     }
 
     protected ChessPiece getRookMoved() {

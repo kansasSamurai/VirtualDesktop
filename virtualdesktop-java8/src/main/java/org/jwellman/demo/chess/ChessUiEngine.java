@@ -59,6 +59,15 @@ public class ChessUiEngine {
     private Options options;
     private final JPanel view; // everything a host needs to display
 
+    // The castle buttons are kept in line with the position; see updateCastlingButtons
+    private JButton whiteKingsideButton;
+    private JButton whiteQueensideButton;
+    private JButton blackKingsideButton;
+    private JButton blackQueensideButton;
+
+    // Whether this game has already shown the board consistency warning
+    private boolean boardAuditReported;
+
     // Support undo/redo
     private final Stack<MoveEvent> undoStack = new Stack<>();
     private final Stack<MoveEvent> redoStack = new Stack<>();
@@ -237,6 +246,9 @@ public class ChessUiEngine {
 
         chessBoard.revalidate();
         chessBoard.repaint();
+
+        boardAuditReported = false;
+        afterPositionChange("restart");
     }
 
     /** Remove every user color mark. Push pins are left alone. */
@@ -580,10 +592,9 @@ public class ChessUiEngine {
                         if (result.getCapturedPiece().isPresent())
                             board.remove(viewTokens.get(result.getCapturedPiece().get()));
 
-                        boolean wasInitialPawnMove = ChessPiece.Type.PAWN == token.getPiece().getType() && hasNotMoved;
-                        MoveEvent move = new MoveEvent(logicalOriginPoint, droppedAt, 
-                                token.getPiece(), result.getCapturedPiece().orElse(null), 
-                                enPassantBefore, wasInitialPawnMove );
+                        MoveEvent move = new MoveEvent(logicalOriginPoint, droppedAt,
+                                token.getPiece(), result.getCapturedPiece().orElse(null),
+                                enPassantBefore, hasNotMoved);
                         recordMove(move);
                     } else {
                         System.out.println("Move was rejected to: " + droppedAt + ", because " + result.getResultType());
@@ -614,6 +625,8 @@ public class ChessUiEngine {
 
             dragStartOffset = null;
             logicalOriginPoint = null;
+
+            afterPositionChange("move");
 
          // Place this at the absolute end of mouseReleased()
             Point modelPoint = token.getPiece().getPosition(); // game.getCoordinateOfPiece(token.getPiece());
@@ -717,6 +730,8 @@ public class ChessUiEngine {
         //chessBoard.doLayout();   // Tell the layout manager to immediately reposition children based on the new coords
         chessBoard.revalidate();
         chessBoard.repaint();
+
+        afterPositionChange("undo");
     }
 
     /**
@@ -776,29 +791,31 @@ public class ChessUiEngine {
     private JPanel createCastlingPanel() {
         JPanel p = new JPanel();
 
-        JButton whiteKingsideBtn = new JButton("K");
-        whiteKingsideBtn.setBackground(Color.white);
-        whiteKingsideBtn.setForeground(Color.black);
-        whiteKingsideBtn.addActionListener(e -> performCastle(true, true));
-        p.add(whiteKingsideBtn);
+        whiteKingsideButton = new JButton("K");
+        whiteKingsideButton.setBackground(Color.white);
+        whiteKingsideButton.setForeground(Color.black);
+        whiteKingsideButton.addActionListener(e -> performCastle(true, true));
+        p.add(whiteKingsideButton);
 
-        JButton whiteQueensideBtn = new JButton("Q");
-        whiteQueensideBtn.setBackground(Color.white);
-        whiteQueensideBtn.setForeground(Color.black);
-        whiteQueensideBtn.addActionListener(e -> performCastle(true, false));
-        p.add(whiteQueensideBtn);
+        whiteQueensideButton = new JButton("Q");
+        whiteQueensideButton.setBackground(Color.white);
+        whiteQueensideButton.setForeground(Color.black);
+        whiteQueensideButton.addActionListener(e -> performCastle(true, false));
+        p.add(whiteQueensideButton);
 
-        JButton blackKingsideBtn = new JButton("K");
-        blackKingsideBtn.setBackground(Color.black);
-        blackKingsideBtn.setForeground(Color.white);
-        blackKingsideBtn.addActionListener(e -> performCastle(false, true));
-        p.add(blackKingsideBtn);
+        blackKingsideButton = new JButton("K");
+        blackKingsideButton.setBackground(Color.black);
+        blackKingsideButton.setForeground(Color.white);
+        blackKingsideButton.addActionListener(e -> performCastle(false, true));
+        p.add(blackKingsideButton);
 
-        JButton blackQueensideBtn = new JButton("Q");
-        blackQueensideBtn.setBackground(Color.black);
-        blackQueensideBtn.setForeground(Color.white);
-        blackQueensideBtn.addActionListener(e -> performCastle(false, false));
-        p.add(blackQueensideBtn);
+        blackQueensideButton = new JButton("Q");
+        blackQueensideButton.setBackground(Color.black);
+        blackQueensideButton.setForeground(Color.white);
+        blackQueensideButton.addActionListener(e -> performCastle(false, false));
+        p.add(blackQueensideButton);
+
+        updateCastlingButtons();
 
         return p;
     }
@@ -825,11 +842,52 @@ public class ChessUiEngine {
         chessBoard.revalidate();
         chessBoard.repaint();
 
-        MoveEvent event = new MoveEvent(kingOrigin, king.getPosition(), king, null, enPassantBefore, false,
+        // Castling requires an unmoved king, so this was the king's first move
+        MoveEvent event = new MoveEvent(kingOrigin, king.getPosition(), king, null, enPassantBefore, true,
                 rook, rookOrigin, rook.getPosition());
         recordMove(event);
 
         scoresheetPanel.synchronizeHistory(undoStack);
+        afterPositionChange("castle");
+    }
+
+    /**
+     * Housekeeping for every change to the position: bring the castling buttons in
+     * line with it and check that the board and the game agree.
+     */
+    private void afterPositionChange(String what) {
+        updateCastlingButtons();
+
+        final List<String> problems = BoardAudit.check(game, chessBoard, layout, viewTokens);
+        if (problems.isEmpty()) {
+            return;
+        }
+
+        final StringBuilder report = new StringBuilder();
+        report.append("Board consistency check failed after ").append(what).append(":");
+        for (final String problem : problems) {
+            report.append("\n  - ").append(problem);
+        }
+        report.append("\nMoves so far:");
+        for (final MoveEvent move : undoStack) {
+            report.append(' ').append(move.toAlgebraicNotation().trim());
+        }
+        System.err.println(report);
+
+        // Once per game: the same fault would otherwise be reported after every move
+        if (!boardAuditReported) {
+            boardAuditReported = true;
+            JOptionPane.showMessageDialog(view, report.toString(), "Board consistency check",
+                    JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
+    /** A castle button is usable only for the side to move, and when that castle is available. */
+    private void updateCastlingButtons() {
+        whiteKingsideButton.setEnabled(game.isWhiteTurn() && game.isCastlingAvailable(true, true));
+        whiteQueensideButton.setEnabled(game.isWhiteTurn() && game.isCastlingAvailable(true, false));
+        blackKingsideButton.setEnabled(!game.isWhiteTurn() && game.isCastlingAvailable(false, true));
+        blackQueensideButton.setEnabled(!game.isWhiteTurn() && game.isCastlingAvailable(false, false));
     }
 
     public JPanel createUndoRedoPanel() {

@@ -7,37 +7,40 @@ Working notes: `.cursor/skills/chess-poc/`
 
 | Priority | Item | Status |
 |---|---|---|
-| 1 | [En passant](#1-en-passant) | Not started |
-| 2 | [Castling legality](#2-castling-legality) | Not started |
+| 1 | [En passant](#1-en-passant-done) | Done |
+| 2 | [Castling legality](#2-castling-legality-partly-done) | Partly done |
 | 3 | [Check and checkmate](#3-check-and-checkmate) | Not started |
 | Later | [PGN import](#pgn) | Not started |
 
 PGN export is done. Until the rules below are in place, an exported game that contains an illegal
 move may be rejected by other tools.
 
-## 1. En passant
+## 1. En passant (done)
 
-Played by hand today, because the application never offers the capture.
+The capture is offered, made, undone and exported. The pawn that can be taken gets a dashed cyan ring.
 
-- `ChessGame.enPassantVulnerableSquare` exists but nothing sets it after a two-square pawn move.
-- `submitMove` does not remove the captured pawn, which is not on the destination square.
-- `MoveEvent` carries the previous en passant square, but the moves do not pass one in.
-- `ChessGame.restoreCapturedPiece` puts a captured piece back on the destination square, which is
-  wrong for en passant, so undo needs the captured pawn's own square.
-- `XrayAnalyzer.canCapture` ignores en passant when deciding whether a file can open.
-- PGN export needs no change if the move records the captured pawn.
+- Remaining: `XrayAnalyzer.canCapture` ignores en passant when deciding whether a file can open.
+- Not planned: warning before a pawn advances that it could be taken en passant.
 
-## 2. Castling legality
+## 2. Castling legality (partly done)
 
-Supports the castling buttons, which today accept a castle in almost any position.
-`ChessGame.submitCastle` only checks that the king and rook are on the board.
+Done, in `ChessGame.isCastlingAvailable`, which `submitCastle` and the castle buttons both use:
 
-- King and rook have not moved.
-- The squares between them are empty. Today a piece on a castling destination is overwritten.
+- King and rook have not moved. Undo restores that for any piece, not only pawns.
+- The squares between them are empty, so a castle no longer overwrites a piece.
+- A castle button is disabled unless it is that side's turn and the castle is available.
+
+Remaining, and it waits on check detection (item 3):
+
 - The king is not in check, and does not cross or land on an attacked square. The attack counts in
   `SquareControlMatrix` include x-ray support and honor the "Ignore King" settings, so they cannot
   be used for this unchanged.
-- Consider disabling a button when its castle is not available.
+
+## Board consistency check
+
+`BoardAudit` compares the game with the board after every move, castle, undo and restart: the piece
+count (board plus captured is 32), each piece against its token, and tokens with no piece behind them.
+A failure goes to the console with the move list, and a dialog appears once per game.
 
 ## 3. Check and checkmate
 

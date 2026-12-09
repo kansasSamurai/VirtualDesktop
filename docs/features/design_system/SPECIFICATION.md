@@ -112,4 +112,12 @@ Colors are organized into two layers to balance human-friendly authoring with se
 
 ## Notes
 
-TBD
+### Allowing Duplicate Hex Values Under Different Alias Names
+
+Allowing multiple alias names to map to the same hex value is completely sound—and actually reinforces why a named palette is helpful in the first place.
+
+* **Vocabulary over deduplication:** A palette isn't a relational table enforcing uniqueness on hex codes; it's a named vocabulary. Having `materialIndigo500` and `midnightBlue` point to the same hex value—or keeping a Material swatch alongside a custom personal swatch—preserves the *intent* and *origin* of the color even if two systems happen to converge on the same RGB value.
+
+* **Easy to support in your data structure:** If the global palette is keyed by alias name (e.g., a map/dictionary of `aliasName -> colorSpec` / `group`), duplicate hex values cause zero collisions during lookup or resolution.
+* **Already hinted in the UI:** I noticed the usage counts (`3×`, `1×`, `2×`) on the right side of the palette rows. If a user ever deletes or edits a duplicate alias later, seeing how many theme mappings reference that specific alias name (rather than the hex code) keeps impact clear.
+

@@ -116,7 +116,7 @@
     <slf4j.version>1.7.36</slf4j.version>
     <logback.version>1.2.12</logback.version>
     <junit.version>4.11</junit.version>
-    <swing-utils.version>0.0.2-SNAPSHOT</swing-utils.version>
+    <swing-utils.version>0.0.3-SNAPSHOT</swing-utils.version>
 
     <!-- Search Versions -->
     <lucene.version>8.11.2</lucene.version>

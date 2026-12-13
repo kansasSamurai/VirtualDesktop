@@ -11,7 +11,7 @@ public final class MoveEvent {
     private final ChessPiece movedPiece;
     private final ChessPiece capturedPiece; // Nullable
     private final Point enPassantSquareBeforeMove; // For restoring previous EP state
-    private final boolean wasFirstMove;
+    private final boolean wasFirstMove; // Applies to pawns, and I believe Rooks and Kings for castling purposes
     private final ChessPiece rookMoved; // Nullable - set only for castling
     private final Point rookOrigin;
     private final Point rookDestination;

@@ -50,6 +50,11 @@ public class SmartGridWindowListView implements WindowListView {
         grid.registerRowRenderer(ROW_TYPE,
             () -> new WindowListRowComponent(
                 toolId -> { if (listener != null) listener.onItemCloseRequested(toolId); },
+                (toolId, external) -> {
+                    if (listener != null) {
+                        listener.onItemHostToggleRequested(toolId, external.booleanValue());
+                    }
+                },
                 grid.getSelectionModel(),
                 columnWidths,
                 themeHolder));

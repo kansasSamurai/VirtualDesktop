@@ -153,13 +153,17 @@ VShortcut.invoke()
 
 `DesktopManager` wires `InternalFrameListener` to each `VirtualAppFrame` and dispatches the corresponding action (`TOOL_MINIMIZED`, `TOOL_RESTORED`, `TOOL_CLOSED`, `TOOL_ACTIVATED`, `TOOL_DEACTIVATED`). The window list updates automatically via the subscriber.
 
+Taskbar close currently withdraws (minimizes) the tool. Real destroy waits on the cleanup SPI in `docs/DEVELOPER_GUIDE.md` §9. While a tool is hosted in an external `JFrame`, the taskbar manages only the desktop placeholder frame.
+
 ### User clicks a window list item
 
 ```
 WindowListView (user click)
   → WindowListViewListener.onItemSelected(toolId, isGroup)
-  → WindowListController.activateTool(toolId)
-  → VirtualAppFrame.restore() + toFront()
+  → WindowListController.onItemSelected(toolId)
+  → ToolService.activate(toolId)
+  → desktop JInternalFrame restore + toFront
+     (placeholder only, if the tool is hosted in an external JFrame)
 ```
 
 ---

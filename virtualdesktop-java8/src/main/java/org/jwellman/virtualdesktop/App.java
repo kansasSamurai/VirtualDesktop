@@ -5,6 +5,7 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.Insets;
 import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -604,6 +605,12 @@ public class App extends JFrame implements ActionListener {
                         	case 5: UIManager.setLookAndFeel( new FlatMacLightLaf() ); break;
                         	case 6: UIManager.setLookAndFeel( new FlatMacDarkLaf() ); break;
                         	}
+
+                        	// FlatLaf draws the internal frame shadow inside the frame's bounds, which
+                        	// leaves a visible gap when a frame is snapped to the desktop edge.
+                        	// The margin is kept above zero so the frame edge remains easy to grab for resizing.
+                        	UIManager.put("InternalFrame.borderMargins", new Insets(2, 2, 2, 2));
+                        	UIManager.put("InternalFrame.dropShadowPainted", false);
 
                         	break;
                         case LAF_SUBSTANCE:

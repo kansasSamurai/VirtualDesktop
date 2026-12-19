@@ -29,6 +29,11 @@ todo: right-click context menu for app list
     todo: move app between jframe and jinternalframe
     todo: improve jlist presentation using new rixlist
 
+todo: real tool close / cleanup SPI
+    Today "close" only withdraws (minimizes). Tools stay open for the life of the desktop.
+    Need confirmation, tool veto/save/cleanup, and guaranteed disposal of models and state.
+    See docs/DEVELOPER_GUIDE.md §9 and docs/REQUIREMENTS.md "Tool Close".
+
 todo: add jiconfont to application
 
 

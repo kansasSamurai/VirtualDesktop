@@ -1,5 +1,7 @@
 package org.jwellman.virtualdesktop.state.actions;
 
+import org.jwellman.virtualdesktop.state.model.HostMode;
+
 /**
  * Generic implementation of the Action interface.
  *
@@ -87,6 +89,10 @@ public final class SimpleAction implements Action {
         return new SimpleAction(ActionTypes.TOOL_DEACTIVATED, toolId);
     }
 
+    public static Action toolHostChanged(String toolId, HostMode hostMode) {
+        return new SimpleAction(ActionTypes.TOOL_HOST_CHANGED, new HostChangedPayload(toolId, hostMode));
+    }
+
     // ========== Factory Methods for Docking ==========
 
     public static Action panelDockedIn(String targetToolId, String panelId, String sourceToolId) {
@@ -168,6 +174,24 @@ public final class SimpleAction implements Action {
         public String toString() {
             return "ToolPayload{id=" + toolId + ", type=" + toolType + ", title=" + title +
                    ", def=" + definitionId + "}";
+        }
+    }
+
+    /**
+     * Payload for TOOL_HOST_CHANGED.
+     */
+    public static final class HostChangedPayload {
+        public final String toolId;
+        public final HostMode hostMode;
+
+        public HostChangedPayload(String toolId, HostMode hostMode) {
+            this.toolId = toolId;
+            this.hostMode = hostMode;
+        }
+
+        @Override
+        public String toString() {
+            return "HostChangedPayload{id=" + toolId + ", host=" + hostMode + "}";
         }
     }
 

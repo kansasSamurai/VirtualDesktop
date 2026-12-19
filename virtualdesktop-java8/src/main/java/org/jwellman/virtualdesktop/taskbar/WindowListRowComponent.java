@@ -9,13 +9,16 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JToggleButton;
 import javax.swing.ListSelectionModel;
 import javax.swing.border.Border;
 
@@ -27,7 +30,7 @@ import org.jwellman.virtualdesktop.state.model.FrameState;
 /**
  * SmartGrid row panel for a single active-window entry.
  *
- * Three-column layout: [Icon 16px] → [Title, expanding] → [Close × 16px]
+ * Layout: [Icon 16px] → [Title, expanding] → [Host toggle] → [Close × 16px]
  * Row height target: 32–36px (enforced via preferred size; SmartGrid's rowHeight
  * setting drives the actual height).
  *
@@ -51,9 +54,11 @@ public class WindowListRowComponent extends JPanel implements Recyclable, Select
 
     private final JLabel iconLabel;
     private final JLabel nameLabel;
+    private final JToggleButton hostToggle;
     private final JButton closeButton;
     @SuppressWarnings("unused")
     private final Consumer<String> onClose;
+    private final BiConsumer<String, Boolean> onHostToggle;
     private final ListSelectionModel selectionModel;
     private final WindowListTheme[] themeHolder;
 
@@ -67,6 +72,7 @@ public class WindowListRowComponent extends JPanel implements Recyclable, Select
         Dimension preferredSize();
         Dimension iconPreferredSize();
         Dimension closeButtonPreferredSize();
+        Dimension hostTogglePreferredSize();
     }
 
     public static class Customizer implements Resources {
@@ -75,6 +81,7 @@ public class WindowListRowComponent extends JPanel implements Recyclable, Select
         private Dimension preferredSize = new Dimension(180, ROW_HEIGHT);
         private Dimension iconPreferredSize = new Dimension(20, 16);
         private Dimension closeButtonPreferredSize = new Dimension(20, 20);
+        private Dimension hostTogglePreferredSize = new Dimension(20, 20);
 
         @Override
         public Dimension preferredSize() { return preferredSize; }
@@ -88,15 +95,22 @@ public class WindowListRowComponent extends JPanel implements Recyclable, Select
         @Override
         public Dimension closeButtonPreferredSize() { return closeButtonPreferredSize; }
 
+        @Override
+        public Dimension hostTogglePreferredSize() {
+            return hostTogglePreferredSize;
+        }
+
     }
 
     public static Customizer CUSTOMIZER = new Customizer();
 
     public WindowListRowComponent(Consumer<String> onClose,
+                                  BiConsumer<String, Boolean> onHostToggle,
                                   ListSelectionModel selectionModel,
                                   int[] columnWidths,
                                   WindowListTheme[] themeHolder) {
         this.onClose        = onClose;
+        this.onHostToggle   = onHostToggle;
         this.selectionModel = selectionModel;
         this.themeHolder    = themeHolder;
 
@@ -133,9 +147,29 @@ public class WindowListRowComponent extends JPanel implements Recyclable, Select
             }
         });
 
+        hostToggle = new JToggleButton("⧉");
+        hostToggle.setFont(hostToggle.getFont().deriveFont(Font.PLAIN, 11f));
+        hostToggle.setFocusable(false);
+        hostToggle.setBorderPainted(false);
+        hostToggle.setContentAreaFilled(false);
+        hostToggle.setForeground(themeHolder[0].closeButtonDefault);
+        hostToggle.setPreferredSize(CUSTOMIZER.hostTogglePreferredSize());
+        hostToggle.setToolTipText("Move to external window");
+        hostToggle.addActionListener(e -> {
+            if (currentToolId != null && onHostToggle != null) {
+                onHostToggle.accept(currentToolId, Boolean.valueOf(hostToggle.isSelected()));
+            }
+        });
+
+        JPanel eastPanel = new JPanel();
+        eastPanel.setOpaque(false);
+        eastPanel.setLayout(new BoxLayout(eastPanel, BoxLayout.X_AXIS));
+        eastPanel.add(hostToggle);
+        eastPanel.add(closeButton);
+
         add(iconLabel, BorderLayout.WEST);
         add(nameLabel, BorderLayout.CENTER);
-        add(closeButton, BorderLayout.EAST);
+        add(eastPanel, BorderLayout.EAST);
     }
 
     // -------------------------------------------------------------------------
@@ -153,6 +187,9 @@ public class WindowListRowComponent extends JPanel implements Recyclable, Select
         nameLabel.setFont(nameLabel.getFont().deriveFont(Font.PLAIN));
         nameLabel.setForeground(themeHolder[0].normalForeground);
         closeButton.setForeground(themeHolder[0].closeButtonDefault);
+        hostToggle.setSelected(false);
+        hostToggle.setForeground(themeHolder[0].closeButtonDefault);
+        hostToggle.setToolTipText("Move to external window");
         isSelected = false;
         executionProgress = 0.0f;
         currentToolId = null;
@@ -179,6 +216,13 @@ public class WindowListRowComponent extends JPanel implements Recyclable, Select
             minimized ? Font.ITALIC : Font.PLAIN));
 
         closeButton.setForeground(themeHolder[0].closeButtonDefault);
+
+        boolean external = item.isExternal();
+        hostToggle.setSelected(external);
+        hostToggle.setForeground(themeHolder[0].closeButtonDefault);
+        hostToggle.setToolTipText(external
+            ? "Return to desktop window"
+            : "Move to external window");
 
         final int capturedIdx = rowIndex;
         final ListSelectionModel sm = selectionModel;

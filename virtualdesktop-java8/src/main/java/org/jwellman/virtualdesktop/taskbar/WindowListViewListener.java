@@ -39,6 +39,15 @@ public interface WindowListViewListener {
     void onItemCloseRequested(String toolId);
 
     /**
+     * The user requested that a tool move between its internal frame and an
+     * external {@code JFrame}.
+     *
+     * @param toolId the ToolInstance id of the tool to rehost
+     * @param external true to host in a {@code JFrame}; false to return internally
+     */
+    void onItemHostToggleRequested(String toolId, boolean external);
+
+    /**
      * The user explicitly activated an item via double-click or equivalent gesture.
      * For groups, this typically means "activate all items in the group".
      * For leaf items, this is equivalent to a single selection.

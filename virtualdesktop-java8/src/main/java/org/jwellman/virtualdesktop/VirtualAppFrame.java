@@ -1,8 +1,10 @@
 package org.jwellman.virtualdesktop;
 
+import java.awt.Component;
 import java.util.UUID;
 
 import javax.swing.JInternalFrame;
+import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 
 import org.jwellman.virtualdesktop.docking.DockingSession;
@@ -125,6 +127,36 @@ public class VirtualAppFrame extends JInternalFrame {
             dockingSession.release();
             dockingSession = null;
         }
+    }
+
+    /**
+     * Restores focus inside this frame only.
+     *
+     * <p>After content is moved to an external {@code JFrame}, the remembered
+     * focus owner still points at a component that now lives in that window.
+     * The default {@code JInternalFrame} implementation would call
+     * {@code requestFocus()} on that component and raise the OS window.
+     * Keep focus on this frame's current content pane instead.</p>
+     */
+    @Override
+    public void restoreSubcomponentFocus() {
+        if (isIcon()) {
+            super.restoreSubcomponentFocus();
+            return;
+        }
+
+        Component candidate = getMostRecentFocusOwner();
+        if (candidate != null && SwingUtilities.isDescendingFrom(candidate, this)) {
+            super.restoreSubcomponentFocus();
+            return;
+        }
+
+        Component pane = getContentPane();
+        if (pane == null) {
+            return;
+        }
+        pane.setFocusable(true);
+        pane.requestFocusInWindow();
     }
 
     @Override protected void finalize() throws Throwable {

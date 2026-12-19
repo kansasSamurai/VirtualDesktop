@@ -111,6 +111,11 @@ public class WindowListController implements StoreSubscriber, WindowListViewList
     }
 
     @Override
+    public void onItemHostToggleRequested(String toolId, boolean external) {
+        toolService.setExternal(toolId, external);
+    }
+
+    @Override
     public void onItemActivated(String id, boolean isGroup) {
         if (isGroup) {
             WindowListItem group = findItemById(id);
@@ -176,7 +181,8 @@ public class WindowListController implements StoreSubscriber, WindowListViewList
                 tool.getToolType(),
                 icon,
                 tool.getFrameState(),
-                indicator);
+                indicator,
+                tool.isExternal());
     }
 
     // -------------------------------------------------------------------------

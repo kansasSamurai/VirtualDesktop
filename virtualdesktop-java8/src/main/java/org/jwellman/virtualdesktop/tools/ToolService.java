@@ -38,24 +38,54 @@ public interface ToolService {
     void close(String toolId);
 
     /**
-     * Brings a running tool to the front and selects it (de-iconifies if needed).
+     * Brings a running tool’s desktop frame to the front and selects it
+     * (de-iconifies if needed).
+     *
+     * <p>While the tool is hosted in an external {@code JFrame}, this operates
+     * only on the placeholder {@code JInternalFrame}. The OS window is not
+     * affected.</p>
      *
      * @param toolId running instance id
      */
     void activate(String toolId);
 
     /**
-     * Minimizes / iconifies a running tool.
+     * Minimizes / iconifies a running tool’s desktop frame.
+     *
+     * <p>While the tool is hosted in an external {@code JFrame}, this operates
+     * only on the placeholder {@code JInternalFrame}. The OS window is not
+     * affected.</p>
      *
      * @param toolId running instance id
      */
     void minimize(String toolId);
 
     /**
-     * Restores a minimized tool without necessarily selecting it as activate would.
+     * Restores a minimized desktop frame without necessarily selecting it as
+     * activate would.
+     *
+     * <p>While the tool is hosted in an external {@code JFrame}, this operates
+     * only on the placeholder {@code JInternalFrame}. The OS window is not
+     * affected.</p>
      *
      * @param toolId running instance id
      */
     void restore(String toolId);
+
+    /**
+     * Moves a running tool between its {@code JInternalFrame} and a top-level {@code JFrame}.
+     *
+     * <p>When {@code external} is true, live content is reparented into a {@code JFrame}
+     * and the internal frame shows a placeholder. When false, content returns to the
+     * internal frame and the {@code JFrame} is disposed. Docking sessions stay keyed
+     * by {@code toolId} across the swap. After the move, {@link #activate(String)},
+     * {@link #minimize(String)}, {@link #restore(String)}, and {@link #close(String)}
+     * manage only the desktop placeholder; the {@code JFrame} behaves as a normal
+     * OS window. Closing that {@code JFrame} returns the content internally.</p>
+     *
+     * @param toolId running instance id
+     * @param external true to host in a {@code JFrame}; false to return to the internal frame
+     */
+    void setExternal(String toolId, boolean external);
 
 }

@@ -186,7 +186,9 @@ Listening to frames inside a Swing adapter implementation is fine. Making that a
 - **Model (authoritative):** `AppStore` → `ToolsState`
 - **Swing realizer:** `DesktopManager` toolId → `VirtualAppFrame` map (host plumbing only)
 
-**Close vs withdraw (transitional):** Product “close” (title-bar X, taskbar close, `ToolService.close`) **minimizes** the tool — it stays in `ToolsState` as `MINIMIZED`. Frames use `HIDE_ON_CLOSE` (X still fires `INTERNAL_FRAME_CLOSING` for verification); the closing listener calls `minimize` so store matches. Real destroy (`DISPOSE_ON_CLOSE` + `TOOL_CLOSED` + unregister) waits on a tool cleanup SPI (see §9 backlog).
+**Close vs withdraw (transitional):** Product “close” (title-bar X, taskbar close, `ToolService.close`) **minimizes** the tool — it stays in `ToolsState` as `MINIMIZED`. Frames use `HIDE_ON_CLOSE` (X still fires `INTERNAL_FRAME_CLOSING` for verification); the closing listener calls `minimize` so store matches. Real destroy (`DISPOSE_ON_CLOSE` + `TOOL_CLOSED` + unregister) waits on a tool cleanup SPI (see §9 backlog). This is the largest remaining gap versus ordinary desktop expectations: an open tool currently stays open for the life of the application.
+
+**External host (JFrame) rule:** once a tool’s content is moved to its own `JFrame`, the VirtualDesktop taskbar and placeholder `JInternalFrame` manage only the desktop surface. The external window behaves as a normal OS window (native taskbar, Alt+Tab, OS minimize). The placeholder “click here” link may bring that `JFrame` forward. Closing the external `JFrame` returns the content to the internal frame; it does not destroy the tool.
 
 ---
 
@@ -266,14 +268,21 @@ Migration steps 1–6 are in place. Near-term backlog:
 
 ### Backlog — Real tool close (cleanup SPI)
 
-Today “close” **withdraws** (minimize) because tools have no teardown hook.
+Today “close” **withdraws** (minimize) because tools have no teardown hook. Visually, close looks simple: dispose the frame and remove the taskbar item. The hard part is the tool’s data models, background work, and unsaved state. There is no API that guarantees those are released, and no standard path for “are you sure?” or for the tool to veto / save / clean up.
 
-1. Add an optional lifecycle capability (e.g. on `ToolSpec` or a sibling interface): `boolean prepareClose()` / `void onClosed()` (names TBD).
-2. Default no-op allows dispose; tools with resources override `prepareClose` to clean up (or veto).
-3. Switch frames to `DISPOSE_ON_CLOSE`; `ToolService.close` disposes; `internalFrameClosed` unregisters the realizer entry and dispatches `TOOL_CLOSED`.
-4. Taskbar close and title-bar X then mean destroy, not minimize.
+This is a known, intentional deferral. The author currently lives with tools remaining open for the life of the desktop process. As the application grows, real close is rising in priority, but it deserves its own feature and API rather than a frame-dispose shortcut.
 
-Until then, keep withdraw semantics so store and host stay aligned without leaking undisposed tool state.
+A future close feature needs at least:
+
+1. An optional lifecycle capability (e.g. on `ToolSpec` or a sibling interface): `boolean prepareClose()` / `void onClosed()` (names TBD).
+2. A confirmation path when the tool or host requires it.
+3. A way for the tool to save, clean up, or veto.
+4. Guaranteed teardown of docking registration, host windows, and `ToolInstance` only after cleanup succeeds.
+5. Default no-op so simple tools can dispose without ceremony; tools with resources override `prepareClose`.
+6. Switch frames to `DISPOSE_ON_CLOSE`; `ToolService.close` disposes; `internalFrameClosed` unregisters the realizer entry and dispatches `TOOL_CLOSED`.
+7. Taskbar close and title-bar X then mean destroy, not minimize.
+
+Until then, keep withdraw semantics so store and host stay aligned without leaking undisposed tool state. External `JFrame` close continues to mean “return content to the internal frame,” not destroy.
 
 ### Application stage (`org.katacode.appstage`)
 

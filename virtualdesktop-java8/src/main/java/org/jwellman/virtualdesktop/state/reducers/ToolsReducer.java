@@ -8,6 +8,7 @@ import org.jwellman.virtualdesktop.state.actions.ActionTypes;
 import org.jwellman.virtualdesktop.state.actions.SimpleAction;
 import org.jwellman.virtualdesktop.state.model.DockingState;
 import org.jwellman.virtualdesktop.state.model.FrameState;
+import org.jwellman.virtualdesktop.state.model.HostMode;
 import org.jwellman.virtualdesktop.state.model.ToolInstance;
 import org.jwellman.virtualdesktop.state.model.ToolsState;
 
@@ -51,6 +52,9 @@ public class ToolsReducer {
             case ActionTypes.TOOL_DEACTIVATED:
                 // Tool deactivated doesn't change tools state
                 return state;
+
+            case ActionTypes.TOOL_HOST_CHANGED:
+                return handleHostChanged(state, action);
 
             case ActionTypes.PANEL_DOCKED_IN:
                 return handlePanelDockedIn(state, action);
@@ -99,6 +103,19 @@ public class ToolsReducer {
             ToolInstance tool = state.getTool(toolId);
             if (tool != null) {
                 return state.withToolUpdated(tool.withFrameState(newFrameState));
+            }
+        }
+        return state;
+    }
+
+    private ToolsState handleHostChanged(ToolsState state, Action action) {
+        Object payload = action.getPayload();
+        if (payload instanceof SimpleAction.HostChangedPayload) {
+            SimpleAction.HostChangedPayload hp = (SimpleAction.HostChangedPayload) payload;
+            ToolInstance tool = state.getTool(hp.toolId);
+            if (tool != null && hp.hostMode != null) {
+                HostMode mode = hp.hostMode;
+                return state.withToolUpdated(tool.withHostMode(mode));
             }
         }
         return state;

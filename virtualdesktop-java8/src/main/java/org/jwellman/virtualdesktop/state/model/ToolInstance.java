@@ -17,11 +17,13 @@ public final class ToolInstance {
     private final String iconKey;
     private final FrameState frameState;
     private final DockingState dockingState;
+    private final HostMode hostMode;
     private final long createdAt;
 
     private ToolInstance(String id, String toolType, String title,
                          String definitionId, String iconKey,
-                         FrameState frameState, DockingState dockingState, long createdAt) {
+                         FrameState frameState, DockingState dockingState,
+                         HostMode hostMode, long createdAt) {
         this.id = id;
         this.toolType = toolType;
         this.title = title;
@@ -29,6 +31,7 @@ public final class ToolInstance {
         this.iconKey = iconKey;
         this.frameState = frameState;
         this.dockingState = dockingState;
+        this.hostMode = hostMode;
         this.createdAt = createdAt;
     }
 
@@ -52,6 +55,7 @@ public final class ToolInstance {
             iconKey,
             FrameState.NORMAL,
             DockingState.initial(workspaceId),
+            HostMode.INTERNAL,
             System.currentTimeMillis()
         );
     }
@@ -92,6 +96,14 @@ public final class ToolInstance {
         return dockingState;
     }
 
+    public HostMode getHostMode() {
+        return hostMode;
+    }
+
+    public boolean isExternal() {
+        return hostMode == HostMode.EXTERNAL;
+    }
+
     public long getCreatedAt() {
         return createdAt;
     }
@@ -100,23 +112,29 @@ public final class ToolInstance {
 
     public ToolInstance withFrameState(FrameState newState) {
         return new ToolInstance(id, toolType, title, definitionId, iconKey,
-            newState, dockingState, createdAt);
+            newState, dockingState, hostMode, createdAt);
     }
 
     public ToolInstance withTitle(String newTitle) {
         return new ToolInstance(id, toolType, newTitle, definitionId, iconKey,
-            frameState, dockingState, createdAt);
+            frameState, dockingState, hostMode, createdAt);
     }
 
     public ToolInstance withDockingState(DockingState newDockingState) {
         return new ToolInstance(id, toolType, title, definitionId, iconKey,
-            frameState, newDockingState, createdAt);
+            frameState, newDockingState, hostMode, createdAt);
+    }
+
+    public ToolInstance withHostMode(HostMode newHostMode) {
+        return new ToolInstance(id, toolType, title, definitionId, iconKey,
+            frameState, dockingState, newHostMode, createdAt);
     }
 
     @Override
     public String toString() {
         return "ToolInstance{id=" + id + ", type=" + toolType + ", title=" + title +
-               ", def=" + definitionId + ", frame=" + frameState + "}";
+               ", def=" + definitionId + ", frame=" + frameState +
+               ", host=" + hostMode + "}";
     }
 
 }

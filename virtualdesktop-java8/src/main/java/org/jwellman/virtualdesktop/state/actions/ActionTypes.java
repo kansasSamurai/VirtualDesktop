@@ -39,6 +39,9 @@ public final class ActionTypes {
     /** Dispatched when a tool's title changes */
     public static final String TOOL_TITLE_CHANGED = "TOOL_TITLE_CHANGED";
 
+    /** Dispatched when a tool moves between internal-frame and external-JFrame hosting */
+    public static final String TOOL_HOST_CHANGED = "TOOL_HOST_CHANGED";
+
     // ========== Docking ==========
 
     /** Dispatched when a panel is docked into a different frame */

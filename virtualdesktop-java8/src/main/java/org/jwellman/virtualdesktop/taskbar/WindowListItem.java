@@ -24,6 +24,7 @@ public class WindowListItem {
     private final Icon icon;
     private final FrameState frameState;
     private final DockingIndicator dockingIndicator;
+    private final boolean external;
     private final boolean isGroup;
     private final List<WindowListItem> groupedItems;
 
@@ -39,12 +40,22 @@ public class WindowListItem {
      */
     public WindowListItem(String id, String title, String toolType, Icon icon,
                           FrameState frameState, DockingIndicator dockingIndicator) {
+        this(id, title, toolType, icon, frameState, dockingIndicator, false);
+    }
+
+    /**
+     * Create a single window entry with docking indicator and host mode.
+     */
+    public WindowListItem(String id, String title, String toolType, Icon icon,
+                          FrameState frameState, DockingIndicator dockingIndicator,
+                          boolean external) {
         this.id               = id;
         this.title            = title;
         this.toolType         = toolType;
         this.icon             = icon;
         this.frameState       = frameState;
         this.dockingIndicator = dockingIndicator;
+        this.external         = external;
         this.isGroup          = false;
         this.groupedItems     = Collections.emptyList();
     }
@@ -59,6 +70,7 @@ public class WindowListItem {
         this.icon             = icon;
         this.frameState       = FrameState.NORMAL;
         this.dockingIndicator = computeGroupIndicator(items);
+        this.external         = false;
         this.isGroup          = true;
         this.groupedItems     = new ArrayList<>(items);
     }
@@ -100,6 +112,10 @@ public class WindowListItem {
 
     public DockingIndicator getDockingIndicator() {
         return dockingIndicator;
+    }
+
+    public boolean isExternal() {
+        return external;
     }
 
     public boolean isGroup() {

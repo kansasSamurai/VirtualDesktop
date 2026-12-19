@@ -117,6 +117,26 @@ return global.myTool;  // Return "this" for lifecycle support
 
 **Rationale:** Provides visual consistency and user affordance to re-access external content.
 
+#### Externalized Tool Windows
+
+**Decision:** A tool may move from its `JInternalFrame` into its own `JFrame`. After that move, the VirtualDesktop taskbar and the placeholder internal frame manage only the desktop surface. The external `JFrame` behaves as a normal OS window.
+
+**Rules:**
+
+- The placeholder panel keeps the “click here” link that brings the external window forward.
+- Closing the external `JFrame` returns the content to the internal frame.
+- Real tool destroy/close remains a separate future feature (see `docs/DEVELOPER_GUIDE.md` §9).
+
+**Rationale:** Externalizing is meant to give the tool native OS real estate and ordinary OS window behavior, including the native taskbar and Alt+Tab. Desktop chrome should not keep driving that window after the move.
+
+---
+
+### Tool Close
+
+**Decision:** Product “close” currently withdraws (minimizes) a tool. Open tools stay alive for the life of the desktop process.
+
+**Rationale:** Disposing a frame is easy; disposing a tool’s models, background work, and unsaved state is not. Real close needs a cleanup SPI, confirmation, and a way for the tool to respond or veto. That work is tabled until it can be designed as its own feature. Until then, agents and UI must not treat title-bar X or taskbar close as destroy.
+
 ---
 
 ### Tool Configuration
@@ -315,3 +335,6 @@ WINDOWLIST_GROUPING_TOGGLED, WINDOWLIST_TOOL_SELECTED
 | 2026-01-17 | Taskbar grouping by tool type | Reduce clutter with multiple tool instances |
 | 2026-01-17 | Docking state indicators | Visual feedback for panel movement |
 | 2026-05-29 | Desktop/Taskbar feature docs | Formal design docs added; DESKTOP.md captures migration plan |
+| 2026-12-19 | External JFrame is an OS window | Taskbar/desktop manage only the internal surface after externalize |
+| 2026-12-19 | External JFrame close returns content | Real tool destroy is still deferred |
+| 2026-12-19 | Tool close remains withdraw | Cleanup SPI, confirmation, and veto need their own feature |

@@ -2,19 +2,32 @@ package org.jwellman.virtualdesktop;
 
 import java.awt.Container;
 import java.awt.Dimension;
+import java.awt.Frame;
+import java.awt.Graphics;
+import java.awt.Image;
+import java.awt.Point;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.awt.image.BufferedImage;
 import java.beans.PropertyVetoException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import javax.swing.Icon;
+import javax.swing.ImageIcon;
 import javax.swing.JDesktopPane;
+import javax.swing.JFrame;
 import javax.swing.JInternalFrame;
 import javax.swing.JList;
+import javax.swing.JMenuBar;
 import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 import javax.swing.event.InternalFrameEvent;
 import javax.swing.event.InternalFrameListener;
 import javax.swing.event.ListSelectionEvent;
@@ -26,6 +39,7 @@ import org.slf4j.LoggerFactory;
 import org.jwellman.dsp.DSP;
 import org.jwellman.virtualdesktop.docking.DockingSession;
 import org.jwellman.virtualdesktop.state.actions.SimpleAction;
+import org.jwellman.virtualdesktop.state.model.HostMode;
 import org.jwellman.virtualdesktop.state.store.AppStore;
 import org.jwellman.virtualdesktop.tools.ToolDefinition;
 import org.jwellman.virtualdesktop.tools.ToolEnvironment;
@@ -65,6 +79,29 @@ public class DesktopManager implements ListSelectionListener, InternalFrameListe
      */
     private final Map<String, VirtualAppFrame> framesByToolId =
         Collections.synchronizedMap(new LinkedHashMap<String, VirtualAppFrame>());
+
+    /** Live external hosts keyed by toolId. Empty while a tool is internal. */
+    private final Map<String, JFrame> externalFramesByToolId =
+        Collections.synchronizedMap(new LinkedHashMap<String, JFrame>());
+
+    /** Live content pane remembered while a tool is hosted externally. */
+    private final Map<String, Container> liveContentByToolId =
+        Collections.synchronizedMap(new LinkedHashMap<String, Container>());
+
+    /** Live menu bar remembered while a tool is hosted externally; value may be null. */
+    private final Map<String, JMenuBar> liveMenuBarByToolId =
+        Collections.synchronizedMap(new LinkedHashMap<String, JMenuBar>());
+
+    /** True while content is being moved so internal-frame events do not look like close/minimize. */
+    private boolean hostSwapInProgress = false;
+
+    /** Retry counts while waiting for dockable content to attach before externalizing. */
+    private final Map<String, Integer> hostReadyRetries =
+        Collections.synchronizedMap(new LinkedHashMap<String, Integer>());
+
+    /** Tool ids whose user still wants an external host while content attach is pending. */
+    private final Set<String> pendingExternalToolIds =
+        Collections.synchronizedSet(new HashSet<String>());
 
 	/**
 	 * private constructor to enforce singleton pattern
@@ -140,6 +177,8 @@ public class DesktopManager implements ListSelectionListener, InternalFrameListe
 
     @Override
     public void activate(String toolId) {
+        // Always targets the desktop JInternalFrame. While content is external,
+        // that frame is the placeholder; the OS JFrame is independent.
         VirtualAppFrame frame = findFrameByToolId(toolId);
         if (frame == null) {
             LOG.debug("activate: no frame for toolId {}", toolId);
@@ -188,6 +227,71 @@ public class DesktopManager implements ListSelectionListener, InternalFrameListe
         }
     }
 
+    @Override
+    public void setExternal(final String toolId, final boolean external) {
+        if (!SwingUtilities.isEventDispatchThread()) {
+            SwingUtilities.invokeLater(new Runnable() {
+                @Override
+                public void run() {
+                    setExternal(toolId, external);
+                }
+            });
+            return;
+        }
+
+        VirtualAppFrame frame = findFrameByToolId(toolId);
+        if (frame == null) {
+            LOG.debug("setExternal: no frame for toolId {}", toolId);
+            pendingExternalToolIds.remove(toolId);
+            hostReadyRetries.remove(toolId);
+            return;
+        }
+        if (external) {
+            pendingExternalToolIds.add(toolId);
+        } else {
+            pendingExternalToolIds.remove(toolId);
+            hostReadyRetries.remove(toolId);
+        }
+        if (external == isExternal(toolId)) {
+            pendingExternalToolIds.remove(toolId);
+            return;
+        }
+        if (external && !pendingExternalToolIds.contains(toolId)) {
+            return;
+        }
+        if (external && !isHostContentReady(frame)) {
+            Integer previous = hostReadyRetries.get(toolId);
+            int attempts = previous == null ? 0 : previous.intValue();
+            if (attempts >= 20) {
+                hostReadyRetries.remove(toolId);
+                pendingExternalToolIds.remove(toolId);
+                LOG.warn("setExternal: content never became ready for toolId {}", toolId);
+                return;
+            }
+            hostReadyRetries.put(toolId, Integer.valueOf(attempts + 1));
+            SwingUtilities.invokeLater(new Runnable() {
+                @Override
+                public void run() {
+                    setExternal(toolId, true);
+                }
+            });
+            return;
+        }
+        hostReadyRetries.remove(toolId);
+        pendingExternalToolIds.remove(toolId);
+
+        hostSwapInProgress = true;
+        try {
+            if (external) {
+                moveToExternalFrame(frame);
+            } else {
+                moveToInternalFrame(frame);
+            }
+        } finally {
+            hostSwapInProgress = false;
+        }
+    }
+
     private VirtualAppFrame findFrameByToolId(String toolId) {
         if (toolId == null) {
             return null;
@@ -200,7 +304,11 @@ public class DesktopManager implements ListSelectionListener, InternalFrameListe
     }
 
     private void unregisterFrame(VirtualAppFrame frame) {
-        framesByToolId.remove(frame.getToolId());
+        String toolId = frame.getToolId();
+        framesByToolId.remove(toolId);
+        disposeExternalHost(toolId);
+        liveContentByToolId.remove(toolId);
+        liveMenuBarByToolId.remove(toolId);
     }
 
     private void applyIconFromDefinition(VirtualAppSpec spec, ToolDefinition definition) {
@@ -542,6 +650,190 @@ public class DesktopManager implements ListSelectionListener, InternalFrameListe
 		}
 	}
 
+    private boolean isExternal(String toolId) {
+        return toolId != null && externalFramesByToolId.containsKey(toolId);
+    }
+
+    /**
+     * Dockable tools attach their workspace on a later EDT pass. Wait until that
+     * content pane is in place before moving it to a JFrame.
+     */
+    private boolean isHostContentReady(VirtualAppFrame frame) {
+        if (frame == null) {
+            return false;
+        }
+        DockingSession session = frame.getDockingSession();
+        if (session != null && frame.getContentPane() != session.getContainer()) {
+            return false;
+        }
+        return frame.getContentPane() != null;
+    }
+
+    private void moveToExternalFrame(final VirtualAppFrame frame) {
+        final String toolId = frame.getToolId();
+        Container liveContent = frame.getContentPane();
+        JMenuBar menuBar = frame.getJMenuBar();
+
+        liveContentByToolId.put(toolId, liveContent);
+        liveMenuBarByToolId.put(toolId, menuBar);
+
+        JPanel placeholder = ExternalHostPlaceholder.create(frame.getTitle(), new Runnable() {
+            @Override
+            public void run() {
+                bringExternalWindowForward(toolId);
+            }
+        });
+        frame.setJMenuBar(null);
+        frame.setContentPane(placeholder);
+        frame.revalidate();
+        frame.repaint();
+        placeholder.requestFocusInWindow();
+
+        JFrame external = createExternalFrame(frame);
+        external.setContentPane(liveContent);
+        if (menuBar != null) {
+            external.setJMenuBar(menuBar);
+        }
+        externalFramesByToolId.put(toolId, external);
+
+        if (!frame.isVisible()) {
+            frame.setVisible(true);
+        }
+        try {
+            if (frame.isIcon()) {
+                frame.setIcon(false);
+            }
+        } catch (PropertyVetoException ex) {
+            LOG.debug("deiconify vetoed while externalizing toolId {}", toolId);
+        }
+
+        external.setVisible(true);
+        external.toFront();
+        external.requestFocus();
+
+        AppStore.get().dispatch(SimpleAction.toolHostChanged(toolId, HostMode.EXTERNAL));
+        AppStore.get().dispatch(SimpleAction.toolRestored(toolId));
+        LOG.info("Moved tool {} to external JFrame", toolId);
+    }
+
+    private void moveToInternalFrame(VirtualAppFrame frame) {
+        String toolId = frame.getToolId();
+        JFrame external = externalFramesByToolId.get(toolId);
+        Container liveContent = liveContentByToolId.get(toolId);
+        JMenuBar menuBar = liveMenuBarByToolId.get(toolId);
+
+        if (external != null) {
+            external.setJMenuBar(null);
+            if (liveContent == null) {
+                liveContent = external.getContentPane();
+            }
+        }
+        if (liveContent == null) {
+            liveContent = new JPanel();
+        }
+
+        frame.setContentPane(liveContent);
+        frame.setJMenuBar(menuBar);
+        frame.revalidate();
+        frame.repaint();
+
+        disposeExternalHost(toolId);
+        liveContentByToolId.remove(toolId);
+        liveMenuBarByToolId.remove(toolId);
+
+        if (!frame.isVisible()) {
+            frame.setVisible(true);
+        }
+        try {
+            frame.setIcon(false);
+            frame.moveToFront();
+            frame.setSelected(true);
+        } catch (PropertyVetoException ex) {
+            LOG.debug("select vetoed while internalizing toolId {}", toolId);
+        }
+
+        AppStore.get().dispatch(SimpleAction.toolHostChanged(toolId, HostMode.INTERNAL));
+        AppStore.get().dispatch(SimpleAction.toolRestored(toolId));
+        LOG.info("Moved tool {} back to internal frame", toolId);
+    }
+
+    private JFrame createExternalFrame(final VirtualAppFrame frame) {
+        final String toolId = frame.getToolId();
+        JFrame external = new JFrame(frame.getTitle());
+        external.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+
+        Image iconImage = iconToImage(frame.getFrameIcon());
+        if (iconImage != null) {
+            external.setIconImage(iconImage);
+        }
+
+        Dimension size = frame.getSize();
+        if (size.width < 200 || size.height < 150) {
+            size = new Dimension(Math.max(size.width, 400), Math.max(size.height, 300));
+        }
+        external.setSize(size);
+
+        Point location = frame.getLocation();
+        if (frame.getParent() != null) {
+            SwingUtilities.convertPointToScreen(location, frame.getParent());
+        }
+        location.translate(24, 24);
+        external.setLocation(location);
+
+        external.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                // External close returns content to the internal frame; it does not destroy the tool.
+                setExternal(toolId, false);
+            }
+        });
+
+        return external;
+    }
+
+    /**
+     * Placeholder “click here” path: bring the OS window forward without
+     * changing the desktop placeholder’s taskbar/internal-frame state.
+     */
+    private void bringExternalWindowForward(String toolId) {
+        JFrame external = externalFramesByToolId.get(toolId);
+        if (external == null) {
+            return;
+        }
+        if (!external.isVisible()) {
+            external.setVisible(true);
+        }
+        if ((external.getExtendedState() & Frame.ICONIFIED) != 0) {
+            external.setExtendedState(external.getExtendedState() & ~Frame.ICONIFIED);
+        }
+        external.toFront();
+        external.requestFocus();
+    }
+
+    private void disposeExternalHost(String toolId) {
+        JFrame external = externalFramesByToolId.remove(toolId);
+        if (external != null) {
+            external.setVisible(false);
+            external.dispose();
+        }
+    }
+
+    private Image iconToImage(Icon icon) {
+        if (icon == null) {
+            return null;
+        }
+        if (icon instanceof ImageIcon) {
+            return ((ImageIcon) icon).getImage();
+        }
+        int width = Math.max(icon.getIconWidth(), 1);
+        int height = Math.max(icon.getIconHeight(), 1);
+        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        Graphics g = image.getGraphics();
+        icon.paintIcon(null, g, 0, 0);
+        g.dispose();
+        return image;
+    }
+
     private void displayMessage(String prefix, InternalFrameEvent e) {
         LOG.trace("{} : {}", prefix, e.getSource());
     }
@@ -570,6 +862,9 @@ public class DesktopManager implements ListSelectionListener, InternalFrameListe
 	@Override
 	public void internalFrameClosing(InternalFrameEvent e) {
 		displayMessage("IFRAME :: closng", e);
+		if (hostSwapInProgress) {
+			return;
+		}
 		// HIDE_ON_CLOSE will hide the frame after this; align store + iconify like ToolService.close
 		JInternalFrame source = e.getInternalFrame();
 		if (source instanceof VirtualAppFrame) {
@@ -580,6 +875,10 @@ public class DesktopManager implements ListSelectionListener, InternalFrameListe
 	@Override
 	public void internalFrameIconified(InternalFrameEvent e) {
 		displayMessage("IFRAME :: iconfy", e);
+		if (hostSwapInProgress) {
+			return;
+		}
+		JInternalFrame iconified = e.getInternalFrame();
 		e.getInternalFrame().hide();
 
 		JInternalFrame source = e.getInternalFrame();
@@ -610,6 +909,9 @@ public class DesktopManager implements ListSelectionListener, InternalFrameListe
 	@Override
 	public void internalFrameDeiconified(InternalFrameEvent e) {
 		displayMessage("IFRAME :: deicon", e);
+		if (hostSwapInProgress) {
+			return;
+		}
 
 		JInternalFrame source = e.getInternalFrame();
 		if (source instanceof VirtualAppFrame) {
@@ -621,6 +923,9 @@ public class DesktopManager implements ListSelectionListener, InternalFrameListe
 	@Override
 	public void internalFrameActivated(InternalFrameEvent e) {
 		displayMessage("IFRAME :: active", e);
+		if (hostSwapInProgress) {
+			return;
+		}
 
 		JInternalFrame source = e.getInternalFrame();
 		if (source instanceof VirtualAppFrame) {

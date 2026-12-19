@@ -357,6 +357,37 @@
     </dependency>
   </dependencies>
 
+  <build>
+    <plugins>
+      <!-- Standalone executable jar containing only the ChessUiEngine (JDK-only dependencies). -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-jar-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>chess-jar</id>
+            <phase>package</phase>
+            <goals>
+              <goal>jar</goal>
+            </goals>
+            <configuration>
+              <classifier>chess</classifier>
+              <includes>
+                <include>org/jwellman/demo/chess/**</include>
+                <include>org/katacode/appstage/**</include>
+              </includes>
+              <archive>
+                <manifest>
+                  <mainClass>org.jwellman.demo.chess.ChessUiEngine</mainClass>
+                </manifest>
+              </archive>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+
   <!-- Local repository path adjusted for child module -->
   <repositories>
     <repository>

@@ -58,6 +58,7 @@ import org.jwellman.virtualdesktop.vapps.DesktopAction;
 import org.jwellman.virtualdesktop.vapps.MenuGroup;
 import org.jwellman.virtualdesktop.vapps.VappConfig;
 import org.jwellman.virtualdesktop.vapps.VappsConfig;
+import org.katacode.appstage.PanelApplicationStage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -246,7 +247,10 @@ public class App extends JFrame implements ActionListener {
                 splitPane3.setDividerLocation(230);
                 p.add(splitPane3);
 
-                this.setContentPane(p);
+                PanelApplicationStage stage = new PanelApplicationStage();
+                stage.addCard("desktop", p);
+                stage.showCard("desktop");
+                this.setContentPane(stage);
                 break;
 
         }

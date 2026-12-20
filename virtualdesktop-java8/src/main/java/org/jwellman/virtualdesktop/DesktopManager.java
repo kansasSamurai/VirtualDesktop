@@ -46,10 +46,12 @@ import org.jwellman.virtualdesktop.tools.ToolEnvironment;
 import org.jwellman.virtualdesktop.tools.ToolLaunchKind;
 import org.jwellman.virtualdesktop.tools.ToolService;
 import org.jwellman.virtualdesktop.vapps.Configurable;
+import org.jwellman.virtualdesktop.vapps.DesktopStageAware;
 import org.jwellman.virtualdesktop.vapps.ExternalAppSpec;
 import org.jwellman.virtualdesktop.vapps.LaunchAware;
 import org.jwellman.virtualdesktop.vapps.SpecScriptedObject;
 import org.jwellman.virtualdesktop.vapps.VirtualAppSpec;
+import org.katacode.appstage.ApplicationStage;
 
 /**
  * Singleton Swing host adapter for open tools.
@@ -386,6 +388,7 @@ public class DesktopManager implements ListSelectionListener, InternalFrameListe
             // TODO I want to move this somehow into the definitive method;
             // I do not like having logic spread throughout all these createvapp methods.
         	LOG.debug("createVApp() routing to populateInternalFrame() for: {}", spec.getTitle());
+            injectDesktopStage(spec);
             final VirtualAppFrame frame = this.createAppFrame(spec.getTitle(), spec, definition);
             
             if (spec.getIcon() != null) {
@@ -466,6 +469,8 @@ public class DesktopManager implements ListSelectionListener, InternalFrameListe
         String title = spec.getTitle();
         Container c = spec.getContent();
         LOG.info("Creating vapp: {} [dockable={}, hosted={}]", title, spec.isDockable(), spec.isHosted());
+
+        injectDesktopStage(spec);
 
         final VirtualAppFrame frame = this.createAppFrame(title, spec, definition);
         if (icon != null) {
@@ -972,5 +977,19 @@ public class DesktopManager implements ListSelectionListener, InternalFrameListe
 			activate(frame.getToolId());
 		}
 	}
+
+    /**
+     * Injects the desktop stage into specs that opt in via {@link DesktopStageAware}.
+     *
+     * @param spec the tool being opened
+     */
+    private void injectDesktopStage(VirtualAppSpec spec) {
+        if (!(spec instanceof DesktopStageAware)) {
+            return;
+        }
+        App app = App.getVSystem();
+        ApplicationStage desktopStage = (app == null) ? null : app.getApplicationStage();
+        ((DesktopStageAware) spec).setDesktopStage(desktopStage);
+    }
 
 }

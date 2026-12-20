@@ -58,6 +58,7 @@ import org.jwellman.virtualdesktop.vapps.DesktopAction;
 import org.jwellman.virtualdesktop.vapps.MenuGroup;
 import org.jwellman.virtualdesktop.vapps.VappConfig;
 import org.jwellman.virtualdesktop.vapps.VappsConfig;
+import org.katacode.appstage.ApplicationStage;
 import org.katacode.appstage.PanelApplicationStage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -92,6 +93,9 @@ public class App extends JFrame implements ActionListener {
 
     /** the desktop */
     private JDesktopPane desktop;
+
+    /** Desktop-wide application stage wrapping the main content pane. */
+    private PanelApplicationStage applicationStage;
 
     private JMenu appMenu;
 
@@ -247,10 +251,10 @@ public class App extends JFrame implements ActionListener {
                 splitPane3.setDividerLocation(230);
                 p.add(splitPane3);
 
-                PanelApplicationStage stage = new PanelApplicationStage();
-                stage.addCard("desktop", p);
-                stage.showCard("desktop");
-                this.setContentPane(stage);
+                this.applicationStage = new PanelApplicationStage();
+                this.applicationStage.addCard("desktop", p);
+                this.applicationStage.showCard("desktop");
+                this.setContentPane(this.applicationStage);
                 break;
 
         }
@@ -348,6 +352,16 @@ public class App extends JFrame implements ActionListener {
      */
     public JDesktopPane getDesktop() {
         return this.desktop;
+    }
+
+    /**
+     * Returns the desktop-wide application stage, or {@code null} if the
+     * content pane has not been wrapped yet.
+     *
+     * @return the desktop stage
+     */
+    public ApplicationStage getApplicationStage() {
+        return this.applicationStage;
     }
 
     /**

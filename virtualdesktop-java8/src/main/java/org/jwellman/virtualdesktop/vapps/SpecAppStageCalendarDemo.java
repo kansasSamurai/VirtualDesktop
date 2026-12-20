@@ -11,6 +11,7 @@ import java.awt.event.ActionListener;
 import javax.swing.BorderFactory;
 import javax.swing.DefaultListModel;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JPanel;
@@ -19,6 +20,8 @@ import javax.swing.border.EmptyBorder;
 
 import org.jwellman.demo.calendar.CalendarPoCPanel;
 import org.katacode.appstage.ApplicationStage;
+import org.katacode.appstage.ModalService;
+import org.katacode.appstage.NotificationService;
 import org.katacode.appstage.PanelApplicationStage;
 import org.katacode.appstage.ToastType;
 
@@ -26,8 +29,15 @@ import org.katacode.appstage.ToastType;
  * Demo tool: {@link PanelApplicationStage} hosting dummy chrome around
  * {@link CalendarPoCPanel}. Proves stage toasts/modals; calendar PoC keeps
  * its own layered-pane drag for now.
+ *
+ * <p>A checkbox at the top of the tool forwards those overlays to the
+ * desktop stage when the host has injected one.</p>
  */
-public class SpecAppStageCalendarDemo extends VirtualAppSpec {
+public class SpecAppStageCalendarDemo extends VirtualAppSpec implements DesktopStageAware {
+
+    private final PanelApplicationStage localStage;
+    private ApplicationStage desktopStage;
+    private JCheckBox forwardCheckBox;
 
     public SpecAppStageCalendarDemo() {
         super();
@@ -35,16 +45,31 @@ public class SpecAppStageCalendarDemo extends VirtualAppSpec {
         this.setWidth(1000);
         this.setHeight(700);
 
-        PanelApplicationStage stage = new PanelApplicationStage();
-        stage.addCard("main", createMainCard(stage));
-        stage.showCard("main");
-        this.setContent(stage);
+        this.localStage = new PanelApplicationStage();
+        this.localStage.addCard("main", createMainCard());
+        this.localStage.showCard("main");
+        this.setContent(this.localStage);
     }
 
-    private JPanel createMainCard(final ApplicationStage stage) {
+    @Override
+    public void setDesktopStage(ApplicationStage desktopStage) {
+        this.desktopStage = desktopStage;
+        if (this.forwardCheckBox != null) {
+            this.forwardCheckBox.setEnabled(desktopStage != null);
+            if (desktopStage == null) {
+                this.forwardCheckBox.setSelected(false);
+            }
+        }
+    }
+
+    private JPanel createMainCard() {
         JPanel root = new JPanel(new BorderLayout(0, 0));
 
-        root.add(createToolbar(stage), BorderLayout.NORTH);
+        JPanel north = new JPanel(new BorderLayout(0, 0));
+        north.add(createForwardBar(), BorderLayout.NORTH);
+        north.add(createToolbar(), BorderLayout.SOUTH);
+
+        root.add(north, BorderLayout.NORTH);
         root.add(createSidebar(), BorderLayout.WEST);
         root.add(new CalendarPoCPanel(), BorderLayout.CENTER);
         root.add(createStatusBar(), BorderLayout.SOUTH);
@@ -52,7 +77,17 @@ public class SpecAppStageCalendarDemo extends VirtualAppSpec {
         return root;
     }
 
-    private JPanel createToolbar(final ApplicationStage stage) {
+    private JPanel createForwardBar() {
+        JPanel bar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        bar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(200, 200, 200)));
+
+        this.forwardCheckBox = new JCheckBox("Forward to desktop");
+        this.forwardCheckBox.setEnabled(this.desktopStage != null);
+        bar.add(this.forwardCheckBox);
+        return bar;
+    }
+
+    private JPanel createToolbar() {
         JPanel bar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 6));
         bar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(200, 200, 200)));
 
@@ -60,7 +95,7 @@ public class SpecAppStageCalendarDemo extends VirtualAppSpec {
         newEvent.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                stage.getNotificationService().showToast(
+                currentNotificationService().showToast(
                         "Event", "Dummy event created (PoC).", ToastType.SUCCESS);
             }
         });
@@ -77,7 +112,7 @@ public class SpecAppStageCalendarDemo extends VirtualAppSpec {
                 body.add(new JLabel("<html>This tool hosts a calendar PoC inside a<br>"
                         + "<b>PanelApplicationStage</b>. Toolbar actions use<br>"
                         + "NotificationService and ModalService.</html>"), BorderLayout.CENTER);
-                stage.getModalService().showModal(body);
+                currentModalService().showModal(body);
             }
         });
 
@@ -85,7 +120,7 @@ public class SpecAppStageCalendarDemo extends VirtualAppSpec {
         infoToast.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                stage.getNotificationService().showToast("Stage toast demo", 2500);
+                currentNotificationService().showToast("Stage toast demo", 2500);
             }
         });
 
@@ -121,5 +156,25 @@ public class SpecAppStageCalendarDemo extends VirtualAppSpec {
         status.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(200, 200, 200)));
         status.add(new JLabel("Ready — drag event cards on the calendar grid."));
         return status;
+    }
+
+    private boolean isForwarding() {
+        return this.forwardCheckBox != null
+                && this.forwardCheckBox.isSelected()
+                && this.desktopStage != null;
+    }
+
+    private NotificationService currentNotificationService() {
+        if (isForwarding()) {
+            return this.desktopStage.getNotificationService();
+        }
+        return this.localStage.getNotificationService();
+    }
+
+    private ModalService currentModalService() {
+        if (isForwarding()) {
+            return this.desktopStage.getModalService();
+        }
+        return this.localStage.getModalService();
     }
 }

@@ -443,7 +443,7 @@ public class ChessGame {
             getValidator().getValidMoves(this, cursorPiece, ChessMoveValidator.EvaluationContext.CONTROL,
                     (piece, coordinate, isCollisionObstacle) -> {
                 // This lambda block matches the RaycastObserver signature perfectly!
-                currentControlMatrix.incrementControl(coordinate.x, coordinate.y, piece.isWhite());
+                currentControlMatrix.incrementControl(coordinate.x, coordinate.y, piece.isWhite(), piece.getExchangeValue());
             });
             xray.analyze(cursorPiece);
         }

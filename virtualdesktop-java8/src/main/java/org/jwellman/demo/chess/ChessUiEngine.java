@@ -940,8 +940,10 @@ public class ChessUiEngine {
         p.add(options.Chooser.SHOW_SQUARE_STRENGTH, c);
         c.gridy = 3;
         p.add(options.Chooser.AUTO_MARK_KING_SQUARES, c);
-
         c.gridy = 4;
+        p.add(options.Chooser.SHOW_FAVORABLE_TRADES, c);
+
+        c.gridy = 5;
         c.fill = GridBagConstraints.HORIZONTAL;
         c.insets = new Insets(4, 0, 4, 0);
         p.add(new JSeparator(), c);
@@ -949,17 +951,17 @@ public class ChessUiEngine {
         c = new GridBagConstraints();
         c.anchor = GridBagConstraints.WEST;
         c.insets = new Insets(0, 0, 0, 4);
-        c.gridy = 5;
+        c.gridy = 6;
         c.gridx = 0;
         p.add(new JLabel("White"), c);
         c.gridx = 1;
         p.add(new JLabel("Black"), c);
 
-        addSideSettingsRow(p, 6, "X-Ray Badges",
+        addSideSettingsRow(p, 7, "X-Ray Badges",
                 options.Chooser.SHOW_WHITE_XRAY_BADGES, options.Chooser.SHOW_BLACK_XRAY_BADGES);
-        addSideSettingsRow(p, 7, "Ignore King",
+        addSideSettingsRow(p, 8, "Ignore King",
                 options.Chooser.IGNORE_WHITE_KING, options.Chooser.IGNORE_BLACK_KING);
-        addSideSettingsRow(p, 8, "Pin Squares",
+        addSideSettingsRow(p, 9, "Pin Squares",
                 options.Chooser.SHOW_WHITE_PIN_SQUARES, options.Chooser.SHOW_BLACK_PIN_SQUARES);
 
         return p;
@@ -1040,6 +1042,10 @@ public class ChessUiEngine {
         });
 
         this.options.Chooser.AUTO_MARK_KING_SQUARES.addActionListener(e -> {
+            chessBoard.repaint();
+        });
+
+        this.options.Chooser.SHOW_FAVORABLE_TRADES.addActionListener(e -> {
             chessBoard.repaint();
         });
 

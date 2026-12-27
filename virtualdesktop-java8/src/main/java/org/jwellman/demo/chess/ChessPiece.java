@@ -60,7 +60,15 @@ public class ChessPiece {
         }
     }
 
-    public Point getPosition() { 
+    /**
+     * The value of this piece as a capturer in an exchange. Unlike {@link #getValue()}
+     * the king is very large rather than zero, so it is never mistaken for the cheapest attacker.
+     */
+    public int getExchangeValue() {
+        return getType() == Type.KING ? 100 : getValue();
+    }
+
+    public Point getPosition() {
         // 2. Format the starting coordinate before overwriting it
         String originNotation = toAlgebraic(this.position);
         System.out.printf("%s is at %s (%s,%s)%n", this.getGlyph(), originNotation, this.position.x, this.position.y );

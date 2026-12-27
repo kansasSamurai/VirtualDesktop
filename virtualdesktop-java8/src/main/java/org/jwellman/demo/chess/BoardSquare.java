@@ -41,6 +41,9 @@ public class BoardSquare extends JPanel {
     static final Color MARK_RED = new Color(240, 128, 118);
     static final Color MARK_GREEN = new Color(140, 205, 125);
 
+    /** A piece that a cheaper enemy piece can capture (favorable trade); red is reserved for outnumbered pieces. */
+    private static final Color TRADE_ORANGE = new Color(255, 140, 0, 160);
+
     private static final Color HIGHLIGHT =new Color(59, 130, 246, 60);
     private static final Stroke STROKE_TARGETTED = new BasicStroke(4.0f);
 
@@ -166,6 +169,35 @@ public class BoardSquare extends JPanel {
         return null;
     }
 
+    /** True when the opposing side has more attackers on the square than the piece's side has defenders (the red rule). */
+    private static boolean isOutnumbered(boolean pieceIsWhite, int whiteAttackers, int blackAttackers) {
+        return pieceIsWhite ? blackAttackers > whiteAttackers : whiteAttackers > blackAttackers;
+    }
+
+    /**
+     * Whether the piece on this square could be captured by an enemy piece worth less than itself,
+     * a favorable trade for the attacker even when the piece is adequately guarded.
+     * Does not consider x-rays, pins or whose turn it is; it only flags an imbalance to evaluate.
+     */
+    private boolean tradeFavorsAttacker(SquareControlMatrix matrix, boolean pieceIsWhite) {
+        if (options == null || !options.showFavorableTrades()) {
+            return false;
+        }
+
+        final ChessPiece piece = game.getPieceAt(new Point(file, rank));
+        if (piece == null || piece.getType() == ChessPiece.Type.KING) {
+            return false;
+        }
+
+        final int cheapestEnemy = pieceIsWhite
+                ? matrix.getBlackMinAttackerValue(file, rank)
+                : matrix.getWhiteMinAttackerValue(file, rank);
+        if (cheapestEnemy == SquareControlMatrix.NO_ATTACKER) {
+            return false;
+        }
+        return cheapestEnemy < piece.getValue();
+    }
+
     @Override
     protected void paintComponent(Graphics g) {
 
@@ -235,7 +267,13 @@ public class BoardSquare extends JPanel {
 
                     
                     // paint the translucent color - new
-                    if (whiteAttackers > blackAttackers) {
+                    final boolean favorableTrade = pieceOnThisSquare
+                            && !isOutnumbered(pieceIsWhite, whiteAttackers, blackAttackers)
+                            && tradeFavorsAttacker(matrix, pieceIsWhite);
+
+                    if (favorableTrade) {
+                        g2.setColor(TRADE_ORANGE);
+                    } else if (whiteAttackers > blackAttackers) {
                         if (pieceOnThisSquare && pieceIsBlack) {
                             g2.setColor(new Color(240, 0, 0, 128)); // red
                         } else {

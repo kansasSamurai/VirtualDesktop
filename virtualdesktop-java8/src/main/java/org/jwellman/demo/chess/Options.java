@@ -18,6 +18,7 @@ public class Options {
         public final JCheckBox IGNORE_WHITE_KING = new JCheckBox();
         public final JCheckBox IGNORE_BLACK_KING = new JCheckBox();
         public final JCheckBox AUTO_MARK_KING_SQUARES = new JCheckBox("Auto-Mark King Squares");
+        public final JCheckBox SHOW_FAVORABLE_TRADES = new JCheckBox("Highlight Favorable Trades");
     }
 
     // ================================================================
@@ -31,6 +32,7 @@ public class Options {
         Chooser.SHOW_WHITE_XRAY_BADGES.setSelected(true);
         Chooser.SHOW_BLACK_XRAY_BADGES.setSelected(true);
         Chooser.AUTO_MARK_KING_SQUARES.setSelected(true);
+        Chooser.SHOW_FAVORABLE_TRADES.setSelected(true);
         Chooser.SHOW_WHITE_PIN_SQUARES.setSelected(true);
         Chooser.SHOW_BLACK_PIN_SQUARES.setSelected(true);
     }
@@ -46,6 +48,11 @@ public class Options {
     /** Whether the squares around a king are colored by availability (only for a king being ignored). */
     public boolean autoMarkKingSquares() {
         return Chooser.AUTO_MARK_KING_SQUARES.isSelected();
+    }
+
+    /** Whether a piece that a cheaper enemy piece can capture is highlighted (a favorable trade for the attacker). */
+    public boolean showFavorableTrades() {
+        return Chooser.SHOW_FAVORABLE_TRADES.isSelected();
     }
 
     /** True if the king of the given side is excluded from the control counts. */
